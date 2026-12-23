@@ -1,0 +1,771 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- Keeps the site out of search engines until launch. Remove this line on launch day. -->
+<meta name="robots" content="noindex">
+<title>Kiteline docs</title>
+<style>
+/* Kiteline docs, sketch. Paper, ink, ruled line drawings, light accents. One file: open it in a browser.
+   A dotted underline marks a fact still to confirm. */
+@font-face{font-family:"Outfit";font-weight:400;font-display:swap;src:url(data:font/woff2;base64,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) format("woff2")}
+:root{color-scheme:light;--paper:#FFF8EC;--ink:#1F1D1B;--soft:#6B665F;--pencil:#B3ABA0;--slot:#F6ECD9;--rule:rgba(31,29,27,.22);
+  --apricot:#F7C28F;--peach:#FFD8B0;--coral:#FC9070;--ground:#6B3A22;
+  --head:61px;--lg:clamp(18px,calc(.48vw + 16px),23px);--mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+  --mark:linear-gradient(transparent 86%,var(--apricot) 86%,var(--apricot) 96%,transparent 96%)}
+*{box-sizing:border-box}
+html{background:var(--paper)}
+body{margin:0;background:var(--paper);color:var(--ink);font:400 16px/1.5 "Outfit",system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+h1,h2{font-weight:400;letter-spacing:-.02em;margin:0;text-wrap:balance}
+p{margin:0}
+a{color:inherit;text-decoration-thickness:1px;text-underline-offset:4px}
+button,input{font:inherit;color:inherit}
+code{font-family:var(--mono);font-size:.92em}
+:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
+[hidden]{display:none!important}
+.wrap{width:min(1320px,92%);margin:0 auto}
+.tbc{text-decoration:underline dotted var(--soft);text-decoration-thickness:1px;text-underline-offset:4px}
+
+/* Header: stays at the top of the window. The button that opens and closes the contents, the name, a search box. */
+.bar{position:sticky;top:0;z-index:4;background:var(--paper)}
+.bar.scrolled{box-shadow:0 1px 0 var(--rule)}
+.head{display:flex;align-items:center;height:var(--head)}
+.toggle{flex:none;display:grid;place-items:center;width:34px;height:34px;margin:0 7px 0 -7px;padding:0;border:0;border-radius:8px;background:none;color:var(--soft);cursor:pointer}
+.toggle:hover{color:var(--ink)}
+.toggle:focus-visible{outline-offset:-1px}
+.toggle svg{display:block;fill:none;stroke:currentColor;stroke-width:1.5}
+.brand{display:flex;align-items:baseline;gap:10px;margin-right:auto;font-size:21px;letter-spacing:-.02em;text-decoration:none;white-space:nowrap}
+.brand span{color:var(--soft)}
+.find{position:relative;flex:0 1 190px;min-width:0;margin-left:16px}
+.find input{width:100%;height:34px;padding:0;border:0;border-bottom:1px solid var(--ink);border-radius:0;background:transparent}
+.find input::placeholder{color:var(--soft);opacity:1}
+.find input:focus{outline:0;border-bottom-width:2px}
+.find ul{position:absolute;right:0;top:42px;z-index:5;width:min(300px,84vw);margin:0;padding:6px 0;list-style:none;background:var(--paper);border:1px solid var(--ink);border-radius:10px}
+.find li a{display:flex;justify-content:space-between;gap:16px;padding:8px 16px;text-decoration:none}
+.find li a:hover,.find li a:focus-visible{background:var(--slot);outline:0}
+.find li small{font-size:14px;color:var(--soft)}
+.find li.none{padding:8px 16px;color:var(--soft)}
+
+/* Two columns: the contents on the left in small type, in view until the reader closes them; one page on the right.
+   The left column narrows with the window, and scrolls by itself if the window is too short to hold it. */
+.shell{display:grid;grid-template-columns:clamp(150px,19vw,218px) minmax(0,1fr);column-gap:clamp(20px,min(6vw,10vw - 32px),104px);align-items:start;padding-top:max(26px,3vw)}
+.side{position:sticky;top:calc(var(--head) + 10px);max-height:calc(100vh - var(--head) - 10px);max-height:calc(100dvh - var(--head) - 10px);margin:-6px -6px 0;padding:6px 6px 36px;overflow:hidden auto;scrollbar-width:thin;font-size:14px;line-height:1.35}
+main{container:page/inline-size}
+.shell.closed{display:block}
+.shell.closed .side{display:none}
+.side a{display:block;padding:5px 0;color:var(--soft);text-decoration:none}
+.side a:hover,.side a[aria-current="page"]{color:var(--ink)}
+.side a:hover span,.side a[aria-current="page"] span{background:var(--mark)}
+.side h2{margin:26px 0 6px;font-size:13px;letter-spacing:0;color:var(--soft)}
+.side .first{padding-top:0;font-size:16px;color:var(--ink)}
+.side ul{list-style:none;margin:0;padding:0}
+
+/* Two drop-downs under the setup steps. Closed until asked for; opening one closes the other. */
+.drops{margin-top:22px}
+.drop>summary{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:5px 0;color:var(--soft);cursor:pointer;list-style:none}
+.drop>summary::-webkit-details-marker{display:none}
+.drop>summary:hover,.drop[open]>summary,.drop.holds>summary{color:var(--ink)}
+.drop.holds:not([open])>summary span{background:var(--mark)}
+.drop>summary::after{content:"";flex:none;width:6px;height:6px;margin-right:4px;border-right:1.3px solid currentColor;border-bottom:1.3px solid currentColor;transform:translateY(-2px) rotate(45deg);transition:transform .2s}
+.drop[open]>summary::after{transform:translateY(2px) rotate(-135deg)}
+.side .drop ul{padding:0 0 8px 14px}
+
+/* Each setup step has a dot. The one you are on is filled; the rest stay empty. */
+.journey{list-style:none;margin:0;padding:0 0 0 27px}
+.journey li{position:relative}
+.journey li::before{content:"";position:absolute;left:-26px;top:9px;width:10px;height:10px;border-radius:50%;border:1.5px solid var(--ink)}
+.journey li.here::before{background:var(--apricot)}
+.journey a{display:flex;gap:9px}
+.journey i{font-style:normal;flex:none;width:.7em}
+
+/* A page: a heading, then the data. Nothing that is jumped to or tabbed to lands underneath the header. */
+.page{max-width:1000px;padding-bottom:max(44px,5vw)}
+.page,main :is(a,button,[tabindex]){scroll-margin-top:calc(var(--head) + 12px)}
+h1{font-size:clamp(34px,calc(2.16vw + 16px),54px);line-height:1.114}
+h2.sub{margin-top:max(40px,4vw);font-size:clamp(24px,calc(.9vw + 16px),32px);line-height:1.2}
+.lead{margin-top:14px;max-width:34em;font-size:var(--lg);line-height:1.4}
+.draw{margin:max(26px,2.6vw) 0 0}
+.draw svg{display:block;width:100%;height:auto}
+.draw figcaption,.smallnote{font-size:14px;color:var(--soft)}
+.draw figcaption{margin-top:10px}
+.smallnote{margin-top:18px;max-width:44em}
+.slot{display:flex;align-items:center;justify-content:center;max-width:44em;margin-top:max(26px,2.6vw);aspect-ratio:5/2;padding:20px;background:var(--slot);font-size:14px;color:var(--soft)}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:11px;max-width:44em}
+.pair .slot{aspect-ratio:3/2}
+
+.steps{list-style:none;counter-reset:s;margin:max(26px,2.6vw) 0 0;padding:0;max-width:44em}
+.steps>li{counter-increment:s;position:relative;padding:14px 0 14px 46px;border-top:1px solid var(--rule)}
+.steps>li:last-child{border-bottom:1px solid var(--rule)}
+.steps>li::before{content:counter(s);position:absolute;left:2px;top:14px;font-size:var(--lg);line-height:1.35;color:var(--soft)}
+.do{font-size:var(--lg);line-height:1.35}
+.see{margin-top:5px;color:var(--soft)}
+
+.pick{display:flex;flex-wrap:wrap;gap:6px 18px;align-items:baseline;margin-top:20px}
+.pick>span{color:var(--soft)}
+.pick button{padding:2px 0;border:0;background:none;color:var(--soft);cursor:pointer}
+.pick button:hover{color:var(--ink)}
+.pick button[aria-pressed="true"]{color:var(--ink);text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:6px}
+
+table{width:100%;max-width:44em;margin-top:22px;border-collapse:collapse}
+th,td{padding:10px 16px 10px 0;border-bottom:1px solid var(--rule);font-weight:400;text-align:left;vertical-align:top}
+thead th{font-size:14px;color:var(--soft)}
+tbody th{width:9em;color:var(--soft)}
+td:last-child,th:last-child{padding-right:0}
+
+pre{max-width:54em;margin:max(26px,2.6vw) 0 0;padding:20px 22px;overflow:auto;border-radius:10px;background:var(--slot);font:400 14px/1.65 var(--mono)}
+pre mark{background:var(--mark);color:inherit}
+.link{padding:0;border:0;background:none;color:inherit;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:4px;cursor:pointer}
+
+/* Welcome: the words say where the contents are, which depends on the width of the screen. */
+.when-narrow{display:none}
+
+/* Pinout: the socket on the left, the table on the right. Pointing at one lights the other. */
+.pinout{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.12fr);column-gap:clamp(24px,4vw,64px);align-items:start;margin-top:max(22px,2.2vw)}
+.pinout .draw{margin-top:0}
+.pinout table{margin-top:8px}
+.face text{font-size:17px;fill:var(--soft)}
+.face .num{font-size:25px;fill:var(--ink)}
+.face .num.light{fill:var(--paper)}
+.face .num.off{fill:var(--soft)}
+.face .cav{cursor:pointer}
+.face .cav:focus-visible{outline:0}
+.face .cav rect{transition:stroke-width .15s}
+.face .cav.on rect,.face .cav:focus-visible rect{stroke-width:3}
+.face .cav.on .lab{fill:var(--ink)}
+#pin-table tbody tr.on td{background:var(--slot)}
+#pin-table td:first-child{width:3.2em;padding-left:10px}
+#pin-table th:first-child{padding-left:10px}
+.key{display:inline-block;width:.72em;height:.72em;margin-right:.5em;border-radius:50%;vertical-align:.02em}
+.key.plus{background:var(--coral)}
+.key.gnd{background:var(--ground)}
+.key.data{box-shadow:inset 0 0 0 1.5px var(--ink)}
+.key.none{box-shadow:inset 0 0 0 1.5px var(--pencil)}
+
+/* Wiring */
+.wiring text{font-size:22px;fill:var(--ink)}
+.wiring .s{font-size:15px;fill:var(--soft)}
+.wiring .m{fill:var(--soft)}
+.wiring .c{font-size:14px}
+.wiring .p{font-size:18px}
+.wiring .k{font-size:14px}
+.wiring .l{fill:var(--paper)}
+.wiring .tall{display:none}
+.swatch{display:inline-block;width:15px;height:15px;border-radius:50%;border:1.5px solid var(--pencil);vertical-align:-2px}
+
+.foot{display:flex;justify-content:space-between;gap:24px;padding:18px 0 26px;border-top:1px solid var(--rule);font-size:14px;color:var(--soft)}
+.sunset{display:flex;flex-direction:column;height:26px}
+.sunset i{flex:1;background:var(--coral)}
+.sunset i+i{flex:2;background:var(--apricot)}
+.sunset i+i+i{flex:3;background:var(--peach)}
+
+/* The page answers to the width of its own column, not the window's, so the contents can stay beside it in a narrow window. */
+@container page (max-width:800px){
+  .pinout{display:block}
+  .pinout .draw{max-width:460px}
+  .pinout table{margin-top:20px}
+}
+@container page (max-width:700px){
+  .wiring .wide{display:none}
+  .wiring .tall{display:block;max-width:440px}
+}
+@container page (max-width:480px){
+  .slot,.pair .slot{aspect-ratio:auto;min-height:120px}
+  .pair{grid-template-columns:1fr}
+}
+@container page (max-width:420px){
+  tbody th{width:7.4em}
+  /* a parameter becomes two lines: its name, then the value and what it means */
+  .params tr{display:grid;grid-template-columns:auto 1fr;gap:2px 12px;padding:11px 0;border-bottom:1px solid var(--rule)}
+  .params td{padding:0;border:0}
+  .params td:first-child{grid-column:1/3}
+  .params td:last-child{color:var(--soft)}
+}
+/* A phone only: two columns do not fit. The button in the header brings the contents up over the page and folds them away again.
+   On the welcome page they sit under the welcome instead. Without the script they are simply a list at the top. */
+@media (max-width:499px){
+  .shell{display:block}
+  .side{position:static;max-height:none;margin:0 0 26px;padding:0;overflow:visible;font-size:15px}
+  .side a,.drop>summary{padding:8px 0}
+  .journey li::before{top:13px}
+  .js .side{position:fixed;inset:var(--head) 0 0;z-index:3;margin:0;padding:20px 4% 28px;overflow:hidden auto;background:var(--paper)}
+  .js .at-start{display:flex;flex-direction:column;align-items:stretch}
+  .js .at-start .side{position:static;order:2;padding:22px 0 0;border-top:1px solid var(--rule);overflow:visible}
+  .js .at-start .page{padding-bottom:30px}
+  html.js:has(.shell:not(.closed):not(.at-start)){overflow:hidden}
+  .when-wide{display:none}
+  .when-narrow{display:inline}
+  .find{flex-basis:150px}
+}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+@media print{
+  .bar,.side,.foot,.sunset,.noprint{display:none!important}
+  html,body{background:#fff}
+  .shell{display:block;padding:0}
+  .page{max-width:none;padding:0}
+  #pin-table tbody tr.on td{background:none}
+}
+</style>
+</head>
+<body>
+
+<header class="bar">
+  <div class="head wrap">
+    <button type="button" class="toggle" id="toggle" aria-controls="contents" aria-expanded="true" aria-label="Contents" hidden>
+      <svg width="20" height="16" viewBox="0 0 20 16" aria-hidden="true"><rect x=".75" y=".75" width="18.5" height="14.5" rx="2.5"/><path d="M7 .75v14.5"/></svg>
+    </button>
+    <a class="brand" href="#start">Kite Studio <span>Docs</span></a>
+    <div class="find" role="search">
+      <input id="q" type="search" placeholder="Search" aria-label="Search the docs" autocomplete="off" spellcheck="false">
+      <ul id="found" hidden></ul>
+    </div>
+  </div>
+</header>
+
+<div class="shell wrap">
+
+<aside class="side" id="contents">
+    <nav aria-label="Docs">
+      <a class="first" href="#pinout"><span>Pinout</span></a>
+
+      <h2>Setup</h2>
+      <ol class="journey">
+        <li><a href="#box"><i>1</i><span>Unboxing</span></a></li>
+        <li><a href="#assemble"><i>2</i><span>Assembly</span></a></li>
+        <li><a href="#register"><i>3</i><span>Registration</span></a></li>
+        <li><a href="#connect"><i>4</i><span>Wiring</span></a></li>
+        <li><a href="#online"><i>5</i><span>Power on</span></a></li>
+        <li><a href="#gcs"><i>6</i><span>Ground station</span></a></li>
+        <li><a href="#code"><i>7</i><span>Code</span></a></li>
+      </ol>
+
+      <div class="drops">
+        <details class="drop" name="more">
+          <summary><span>Troubleshooting</span></summary>
+          <ul>
+            <li><a href="#lights"><span>Lights</span></a></li>
+            <li><a href="#recovery"><span>Recovery</span></a></li>
+          </ul>
+        </details>
+        <details class="drop" name="more">
+          <summary><span>Reference</span></summary>
+          <ul>
+            <li><a href="#specs"><span>Specs</span></a></li>
+            <li><a href="#sim"><span>SIM</span></a></li>
+            <li><a href="#limits"><span>Coverage</span></a></li>
+            <li><a href="#changes"><span>Changelog</span></a></li>
+          </ul>
+        </details>
+      </div>
+    </nav>
+</aside>
+
+<main id="main">
+
+<section class="page" id="start" data-title="Welcome" data-keys="home start welcome introduction contents">
+  <h1>Welcome to the Kiteline docs.</h1>
+  <p class="lead">Pick what you need <span class="when-wide">on the left</span><span class="when-narrow">below</span>.</p>
+</section>
+
+<section class="page" id="pinout" data-title="Pinout" data-keys="pins pin connector socket plug micro-fit molex wiring harness lead cable xt30 jst-gh jst gh telem uart serial tx rx cts rts ground gnd vbat power battery voltage 5v">
+  <h1>Pinout.</h1>
+  <p class="lead">Rear view, latch on top.</p>
+  <div class="pinout">
+    <figure class="draw face">
+<svg viewBox="78 8 404 304" role="group" aria-label="The 8-pin socket seen from the rear, latch on top. Top row: pins 5 to 8. Bottom row: pins 1 to 4.">
+<g fill="none" stroke="#B3ABA0" stroke-width="1" stroke-dasharray="16 5 3 5"><path d="M88 167 H472"/><path d="M280 46 V300"/></g>
+<g fill="none" stroke="#1F1D1B" stroke-width="1.5" stroke-linejoin="miter"><rect x="110" y="74" width="340" height="190" rx="6"/><path d="M250 74 V52 H310 V74"/></g>
+<text x="322" y="68">latch</text>
+<g class="cav" data-pin="5" tabindex="0" role="button" aria-label="Pin 5, unused"><rect x="141" y="98" width="56" height="56" rx="3" fill="#FFF8EC" stroke="#B3ABA0" stroke-width="1.5" stroke-dasharray="6 5"/><text class="num off" x="169" y="127" text-anchor="middle" dominant-baseline="central">5</text><text class="lab" x="169" y="38" text-anchor="middle">unused</text></g>
+<g class="cav" data-pin="6" tabindex="0" role="button" aria-label="Pin 6, ground"><rect x="215" y="98" width="56" height="56" rx="3" fill="#6B3A22" stroke="#1F1D1B" stroke-width="1.5"/><text class="num light" x="243" y="127" text-anchor="middle" dominant-baseline="central">6</text><text class="lab" x="243" y="38" text-anchor="middle">GND</text></g>
+<g class="cav" data-pin="7" tabindex="0" role="button" aria-label="Pin 7, TX"><rect x="289" y="98" width="56" height="56" rx="3" fill="#FFF8EC" stroke="#1F1D1B" stroke-width="1.5"/><text class="num" x="317" y="127" text-anchor="middle" dominant-baseline="central">7</text><text class="lab" x="317" y="38" text-anchor="middle">TX</text></g>
+<g class="cav" data-pin="8" tabindex="0" role="button" aria-label="Pin 8, RTS"><rect x="363" y="98" width="56" height="56" rx="3" fill="#FFF8EC" stroke="#1F1D1B" stroke-width="1.5"/><text class="num" x="391" y="127" text-anchor="middle" dominant-baseline="central">8</text><text class="lab" x="391" y="38" text-anchor="middle">RTS</text></g>
+<g class="cav" data-pin="1" tabindex="0" role="button" aria-label="Pin 1, VBAT"><rect x="141" y="180" width="56" height="56" rx="3" fill="#FC9070" stroke="#1F1D1B" stroke-width="1.5"/><text class="num" x="169" y="209" text-anchor="middle" dominant-baseline="central">1</text><text class="lab" x="169" y="298" text-anchor="middle">VBAT</text></g>
+<g class="cav" data-pin="2" tabindex="0" role="button" aria-label="Pin 2, ground"><rect x="215" y="180" width="56" height="56" rx="3" fill="#6B3A22" stroke="#1F1D1B" stroke-width="1.5"/><text class="num light" x="243" y="209" text-anchor="middle" dominant-baseline="central">2</text><text class="lab" x="243" y="298" text-anchor="middle">GND</text></g>
+<g class="cav" data-pin="3" tabindex="0" role="button" aria-label="Pin 3, RX"><rect x="289" y="180" width="56" height="56" rx="3" fill="#FFF8EC" stroke="#1F1D1B" stroke-width="1.5"/><text class="num" x="317" y="209" text-anchor="middle" dominant-baseline="central">3</text><text class="lab" x="317" y="298" text-anchor="middle">RX</text></g>
+<g class="cav" data-pin="4" tabindex="0" role="button" aria-label="Pin 4, CTS"><rect x="363" y="180" width="56" height="56" rx="3" fill="#FFF8EC" stroke="#1F1D1B" stroke-width="1.5"/><text class="num" x="391" y="209" text-anchor="middle" dominant-baseline="central">4</text><text class="lab" x="391" y="298" text-anchor="middle">CTS</text></g>
+</svg>
+      <figcaption class="noprint"><span class="tbc">Pin positions to confirm.</span></figcaption>
+    </figure>
+    <table id="pin-table">
+      <thead><tr><th scope="col">Pin</th><th scope="col">Signal</th><th scope="col">To</th></tr></thead>
+      <tbody>
+        <tr data-pin="1"><td>1</td><td><i class="key plus"></i>VBAT</td><td>XT30 +</td></tr>
+        <tr data-pin="2"><td>2</td><td><i class="key gnd"></i>GND</td><td>XT30 −</td></tr>
+        <tr data-pin="3"><td>3</td><td><i class="key data"></i>RX</td><td>TELEM 2 (TX)</td></tr>
+        <tr data-pin="4"><td>4</td><td><i class="key data"></i>CTS</td><td>TELEM 5 (RTS)</td></tr>
+        <tr data-pin="5"><td>5</td><td><i class="key none"></i><span class="tbc">VBAT</span></td><td>Unused</td></tr>
+        <tr data-pin="6"><td>6</td><td><i class="key gnd"></i>GND</td><td>TELEM 6 (GND)</td></tr>
+        <tr data-pin="7"><td>7</td><td><i class="key data"></i>TX</td><td>TELEM 3 (RX)</td></tr>
+        <tr data-pin="8"><td>8</td><td><i class="key data"></i>RTS</td><td>TELEM 4 (CTS)</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="smallnote">TELEM 1 (5 V) is not connected.</p>
+  <p class="smallnote noprint"><button type="button" class="link" id="print">Print</button></p>
+</section>
+
+<section class="page" id="box" data-step="1" data-title="Unboxing" data-keys="unboxing unbox in the box contents parts included package sim driver screws lead qr code">
+  <h1>Unboxing.</h1>
+  <div class="slot">To shoot: open box, parts numbered</div>
+  <ol class="steps">
+    <li><p class="do">Kiteline, in two joined halves</p><p class="see">Lift them out together. The antenna lead joins them.</p></li>
+    <li><p class="do">Lead: XT30 and JST-GH</p></li>
+    <li><p class="do"><span class="tbc">5 screws, 1.5 mm hex driver</span></p></li>
+    <li><p class="do"><span class="tbc">SIM, fitted</span></p></li>
+    <li><p class="do"><span class="tbc">QR code, inside the lid</span></p></li>
+  </ol>
+</section>
+
+<section class="page" id="assemble" data-step="2" data-title="Assembly" data-keys="assembly assemble fold tighten close case enclosure screws driver hex antenna">
+  <h1>Assembly.</h1>
+  <div class="pair">
+    <div class="slot">To draw: fold</div>
+    <div class="slot">To draw: tighten</div>
+  </div>
+  <ol class="steps">
+    <li><p class="do">Fold the board half onto the antenna half.</p></li>
+    <li><p class="do">Tighten the five screws.</p></li>
+  </ol>
+</section>
+
+<section class="page" id="register" data-step="3" data-title="Registration" data-keys="registration register registering scan qr code account sign in email setup claim activate">
+  <h1>Registration.</h1>
+  <ol class="steps">
+    <li><p class="do">Scan the QR code inside the lid.</p><p class="see">Or open <a href="https://kiteline.cloud/setup">kiteline.cloud/setup</a>.</p></li>
+    <li><p class="do">Enter your email.</p></li>
+    <li><p class="do">Type the six-digit code we send.</p></li>
+  </ol>
+  <p class="smallnote">Only kiteline.cloud asks for a code.</p>
+</section>
+
+<section class="page" id="connect" data-step="4" data-title="Wiring" data-keys="wiring wire connect vehicle install boat rover copter plane flight controller autopilot ardupilot telem serial parameters params baud protocol mavlink xt30 jst-gh solder pads uart">
+  <h1>Wiring.</h1>
+  <div class="pick" data-pick="fc"><span>Flight controller</span><button type="button" data-value="gh" aria-pressed="true">JST-GH</button><button type="button" data-value="pads" aria-pressed="false">Solder pads</button></div>
+  <figure class="draw wiring">
+<svg class="wide" viewBox="0 0 1000 480" role="img" aria-label="One lead from Kiteline’s socket. Pins 1 and 2 go to the battery through an XT30. Pins 3, 7, 8, 4 and 6 go to the flight controller: RX to TX, TX to RX, RTS to CTS, CTS to RTS, and ground to ground. The TELEM port’s 5 volt pin is not connected.">
+<g fill="none" stroke="#1F1D1B" stroke-width="1.5" stroke-linejoin="miter">
+<rect x="60" y="206" width="170" height="112" rx="6"/>
+<rect x="395" y="76" width="215" height="352" rx="6"/>
+<rect x="770" y="160" width="176" height="246" rx="6"/>
+<path d="M482 76 V64 H524 V76"/>
+</g>
+<rect x="419.5" y="98" width="34" height="34" rx="2" fill="#FFF8EC" stroke="#B3ABA0" stroke-width="1.2" stroke-dasharray="6 5"/>
+<text class="k m" x="436.5" y="116" text-anchor="middle" dominant-baseline="central">5</text>
+<rect x="463.5" y="98" width="34" height="34" rx="2" fill="#6B3A22" stroke="#1F1D1B" stroke-width="1.2"/>
+<text class="k l" x="480.5" y="116" text-anchor="middle" dominant-baseline="central">6</text>
+<rect x="507.5" y="98" width="34" height="34" rx="2" fill="#FFF8EC" stroke="#1F1D1B" stroke-width="1.2"/>
+<text class="k" x="524.5" y="116" text-anchor="middle" dominant-baseline="central">7</text>
+<rect x="551.5" y="98" width="34" height="34" rx="2" fill="#FFF8EC" stroke="#1F1D1B" stroke-width="1.2"/>
+<text class="k" x="568.5" y="116" text-anchor="middle" dominant-baseline="central">8</text>
+<rect x="419.5" y="142" width="34" height="34" rx="2" fill="#FC9070" stroke="#1F1D1B" stroke-width="1.2"/>
+<text class="k" x="436.5" y="160" text-anchor="middle" dominant-baseline="central">1</text>
+<rect x="463.5" y="142" width="34" height="34" rx="2" fill="#6B3A22" stroke="#1F1D1B" stroke-width="1.2"/>
+<text class="k l" x="480.5" y="160" text-anchor="middle" dominant-baseline="central">2</text>
+<rect x="507.5" y="142" width="34" height="34" rx="2" fill="#FFF8EC" stroke="#1F1D1B" stroke-width="1.2"/>
+<text class="k" x="524.5" y="160" text-anchor="middle" dominant-baseline="central">3</text>
+<rect x="551.5" y="142" width="34" height="34" rx="2" fill="#FFF8EC" stroke="#1F1D1B" stroke-width="1.2"/>
+<text class="k" x="568.5" y="160" text-anchor="middle" dominant-baseline="central">4</text>
+<g fill="none">
+<path d="M230 240 H395" stroke="#FC9070" stroke-width="3.2"/>
+<path d="M230 284 H395" stroke="#6B3A22" stroke-width="3.2"/>
+<path d="M610 226 H770" stroke="#1F1D1B" stroke-width="1.8"/>
+<path d="M610 264 H770" stroke="#1F1D1B" stroke-width="1.8"/>
+<path d="M610 302 H770" stroke="#1F1D1B" stroke-width="1.8"/>
+<path d="M610 340 H770" stroke="#1F1D1B" stroke-width="1.8"/>
+<path d="M610 378 H770" stroke="#6B3A22" stroke-width="1.8"/>
+</g>
+<circle cx="230" cy="240" r="3.6" fill="#1F1D1B"/><circle cx="395" cy="240" r="3.6" fill="#1F1D1B"/>
+<circle cx="230" cy="284" r="3.6" fill="#1F1D1B"/><circle cx="395" cy="284" r="3.6" fill="#1F1D1B"/>
+<circle cx="610" cy="226" r="3.6" fill="#1F1D1B"/><circle cx="770" cy="226" r="3.6" fill="#1F1D1B"/>
+<circle cx="610" cy="264" r="3.6" fill="#1F1D1B"/><circle cx="770" cy="264" r="3.6" fill="#1F1D1B"/>
+<circle cx="610" cy="302" r="3.6" fill="#1F1D1B"/><circle cx="770" cy="302" r="3.6" fill="#1F1D1B"/>
+<circle cx="610" cy="340" r="3.6" fill="#1F1D1B"/><circle cx="770" cy="340" r="3.6" fill="#1F1D1B"/>
+<circle cx="610" cy="378" r="3.6" fill="#1F1D1B"/><circle cx="770" cy="378" r="3.6" fill="#1F1D1B"/>
+<text x="145" y="186" text-anchor="middle">Battery</text><text class="s" x="145" y="344" text-anchor="middle">XT30</text>
+<text x="502.5" y="46" text-anchor="middle">Kiteline</text><text class="s" x="502.5" y="454" text-anchor="middle">Rear view</text>
+<text x="858" y="140" text-anchor="middle">Flight controller</text>
+<text x="212" y="240" text-anchor="end" dominant-baseline="central">+</text>
+<text class="p" x="411" y="240" dominant-baseline="central">1</text><text class="p m" x="433" y="240" dominant-baseline="central">+</text>
+<text x="212" y="284" text-anchor="end" dominant-baseline="central">−</text>
+<text class="p" x="411" y="284" dominant-baseline="central">2</text><text class="p m" x="433" y="284" dominant-baseline="central">−</text>
+<text class="p m" x="572" y="226" text-anchor="end" dominant-baseline="central">RX</text><text class="p" x="595" y="226" text-anchor="end" dominant-baseline="central">3</text>
+<text class="p m" x="572" y="264" text-anchor="end" dominant-baseline="central">TX</text><text class="p" x="595" y="264" text-anchor="end" dominant-baseline="central">7</text>
+<text class="p m" x="572" y="302" text-anchor="end" dominant-baseline="central">RTS</text><text class="p" x="595" y="302" text-anchor="end" dominant-baseline="central">8</text>
+<text class="p m" x="572" y="340" text-anchor="end" dominant-baseline="central">CTS</text><text class="p" x="595" y="340" text-anchor="end" dominant-baseline="central">4</text>
+<text class="p m" x="572" y="378" text-anchor="end" dominant-baseline="central">GND</text><text class="p" x="595" y="378" text-anchor="end" dominant-baseline="central">6</text>
+<g data-show="fc:gh">
+<text class="s" x="858" y="432" text-anchor="middle">TELEM, JST-GH</text>
+<text class="p" x="787" y="188" dominant-baseline="central">1</text><text class="p m" x="810" y="188" dominant-baseline="central">5 V</text>
+<text class="p" x="787" y="226" dominant-baseline="central">2</text><text class="p m" x="810" y="226" dominant-baseline="central">TX</text>
+<text class="p" x="787" y="264" dominant-baseline="central">3</text><text class="p m" x="810" y="264" dominant-baseline="central">RX</text>
+<text class="p" x="787" y="302" dominant-baseline="central">4</text><text class="p m" x="810" y="302" dominant-baseline="central">CTS</text>
+<text class="p" x="787" y="340" dominant-baseline="central">5</text><text class="p m" x="810" y="340" dominant-baseline="central">RTS</text>
+<text class="p" x="787" y="378" dominant-baseline="central">6</text><text class="p m" x="810" y="378" dominant-baseline="central">GND</text>
+<g fill="none" stroke="#1F1D1B" stroke-width="1.5"><path d="M770 188 H744"/><path d="M731 183 l10 10 m0 -10 l-10 10"/></g>
+<text class="s c" x="722" y="188" text-anchor="end" dominant-baseline="central">not connected</text>
+</g>
+<g data-show="fc:pads" hidden>
+<text class="s" x="858" y="432" text-anchor="middle">UART pads</text>
+<text class="p m" x="787" y="226" dominant-baseline="central">TX</text>
+<text class="p m" x="787" y="264" dominant-baseline="central">RX</text>
+<text class="p m" x="787" y="302" dominant-baseline="central">CTS</text>
+<text class="p m" x="787" y="340" dominant-baseline="central">RTS</text>
+<text class="p m" x="787" y="378" dominant-baseline="central">G</text>
+</g>
+</svg>
+<svg class="tall" viewBox="0 0 520 722" role="img" aria-label="One lead from Kiteline’s socket. Pins 1 and 2 go to the battery through an XT30. Pins 3, 7, 8, 4 and 6 go to the flight controller: RX to TX, TX to RX, RTS to CTS, CTS to RTS, and ground to ground. The TELEM port’s 5 volt pin is not connected.">
+<g fill="none" stroke="#1F1D1B" stroke-width="1.5" stroke-linejoin="miter">
+<rect x="20" y="64" width="200" height="616" rx="6"/>
+<rect x="310" y="202" width="190" height="112" rx="6"/>
+<rect x="310" y="404" width="190" height="272" rx="6"/>
+<path d="M99 64 V52 H141 V64"/>
+</g>
+<rect x="37" y="86" width="34" height="34" rx="2" fill="#FFF8EC" stroke="#B3ABA0" stroke-width="1.2" stroke-dasharray="6 5"/>
+<text class="k m" x="54" y="104" text-anchor="middle" dominant-baseline="central">5</text>
+<rect x="81" y="86" width="34" height="34" rx="2" fill="#6B3A22" stroke="#1F1D1B" stroke-width="1.2"/>
+<text class="k l" x="98" y="104" text-anchor="middle" dominant-baseline="central">6</text>
+<rect x="125" y="86" width="34" height="34" rx="2" fill="#FFF8EC" stroke="#1F1D1B" stroke-width="1.2"/>
+<text class="k" x="142" y="104" text-anchor="middle" dominant-baseline="central">7</text>
+<rect x="169" y="86" width="34" height="34" rx="2" fill="#FFF8EC" stroke="#1F1D1B" stroke-width="1.2"/>
+<text class="k" x="186" y="104" text-anchor="middle" dominant-baseline="central">8</text>
+<rect x="37" y="130" width="34" height="34" rx="2" fill="#FC9070" stroke="#1F1D1B" stroke-width="1.2"/>
+<text class="k" x="54" y="148" text-anchor="middle" dominant-baseline="central">1</text>
+<rect x="81" y="130" width="34" height="34" rx="2" fill="#6B3A22" stroke="#1F1D1B" stroke-width="1.2"/>
+<text class="k l" x="98" y="148" text-anchor="middle" dominant-baseline="central">2</text>
+<rect x="125" y="130" width="34" height="34" rx="2" fill="#FFF8EC" stroke="#1F1D1B" stroke-width="1.2"/>
+<text class="k" x="142" y="148" text-anchor="middle" dominant-baseline="central">3</text>
+<rect x="169" y="130" width="34" height="34" rx="2" fill="#FFF8EC" stroke="#1F1D1B" stroke-width="1.2"/>
+<text class="k" x="186" y="148" text-anchor="middle" dominant-baseline="central">4</text>
+<g fill="none">
+<path d="M220 236 H310" stroke="#FC9070" stroke-width="3.2"/>
+<path d="M220 280 H310" stroke="#6B3A22" stroke-width="3.2"/>
+<path d="M220 478 H310" stroke="#1F1D1B" stroke-width="1.8"/>
+<path d="M220 520 H310" stroke="#1F1D1B" stroke-width="1.8"/>
+<path d="M220 562 H310" stroke="#1F1D1B" stroke-width="1.8"/>
+<path d="M220 604 H310" stroke="#1F1D1B" stroke-width="1.8"/>
+<path d="M220 646 H310" stroke="#6B3A22" stroke-width="1.8"/>
+</g>
+<circle cx="220" cy="236" r="3.6" fill="#1F1D1B"/><circle cx="310" cy="236" r="3.6" fill="#1F1D1B"/>
+<circle cx="220" cy="280" r="3.6" fill="#1F1D1B"/><circle cx="310" cy="280" r="3.6" fill="#1F1D1B"/>
+<circle cx="220" cy="478" r="3.6" fill="#1F1D1B"/><circle cx="310" cy="478" r="3.6" fill="#1F1D1B"/>
+<circle cx="220" cy="520" r="3.6" fill="#1F1D1B"/><circle cx="310" cy="520" r="3.6" fill="#1F1D1B"/>
+<circle cx="220" cy="562" r="3.6" fill="#1F1D1B"/><circle cx="310" cy="562" r="3.6" fill="#1F1D1B"/>
+<circle cx="220" cy="604" r="3.6" fill="#1F1D1B"/><circle cx="310" cy="604" r="3.6" fill="#1F1D1B"/>
+<circle cx="220" cy="646" r="3.6" fill="#1F1D1B"/><circle cx="310" cy="646" r="3.6" fill="#1F1D1B"/>
+<text x="120" y="38" text-anchor="middle">Kiteline</text><text class="s" x="120" y="706" text-anchor="middle">Rear view</text>
+<text x="405" y="184" text-anchor="middle">Battery</text><text class="s" x="405" y="340" text-anchor="middle">XT30</text>
+<text x="405" y="386" text-anchor="middle">Flight controller</text>
+<text class="p m" x="182" y="236" text-anchor="end" dominant-baseline="central">+</text><text class="p" x="205" y="236" text-anchor="end" dominant-baseline="central">1</text>
+<text x="328" y="236" dominant-baseline="central">+</text>
+<text class="p m" x="182" y="280" text-anchor="end" dominant-baseline="central">−</text><text class="p" x="205" y="280" text-anchor="end" dominant-baseline="central">2</text>
+<text x="328" y="280" dominant-baseline="central">−</text>
+<text class="p m" x="182" y="478" text-anchor="end" dominant-baseline="central">RX</text><text class="p" x="205" y="478" text-anchor="end" dominant-baseline="central">3</text>
+<text class="p m" x="182" y="520" text-anchor="end" dominant-baseline="central">TX</text><text class="p" x="205" y="520" text-anchor="end" dominant-baseline="central">7</text>
+<text class="p m" x="182" y="562" text-anchor="end" dominant-baseline="central">RTS</text><text class="p" x="205" y="562" text-anchor="end" dominant-baseline="central">8</text>
+<text class="p m" x="182" y="604" text-anchor="end" dominant-baseline="central">CTS</text><text class="p" x="205" y="604" text-anchor="end" dominant-baseline="central">4</text>
+<text class="p m" x="182" y="646" text-anchor="end" dominant-baseline="central">GND</text><text class="p" x="205" y="646" text-anchor="end" dominant-baseline="central">6</text>
+<g data-show="fc:gh">
+<text class="s" x="405" y="700" text-anchor="middle">TELEM, JST-GH</text>
+<circle cx="310" cy="436" r="3.6" fill="#FFF8EC" stroke="#1F1D1B" stroke-width="1.5"/>
+<text class="p" x="327" y="436" dominant-baseline="central">1</text><text class="p m" x="350" y="436" dominant-baseline="central">5 V</text><text class="s c" x="392" y="436" dominant-baseline="central">not connected</text>
+<text class="p" x="327" y="478" dominant-baseline="central">2</text><text class="p m" x="350" y="478" dominant-baseline="central">TX</text>
+<text class="p" x="327" y="520" dominant-baseline="central">3</text><text class="p m" x="350" y="520" dominant-baseline="central">RX</text>
+<text class="p" x="327" y="562" dominant-baseline="central">4</text><text class="p m" x="350" y="562" dominant-baseline="central">CTS</text>
+<text class="p" x="327" y="604" dominant-baseline="central">5</text><text class="p m" x="350" y="604" dominant-baseline="central">RTS</text>
+<text class="p" x="327" y="646" dominant-baseline="central">6</text><text class="p m" x="350" y="646" dominant-baseline="central">GND</text>
+</g>
+<g data-show="fc:pads" hidden>
+<text class="s" x="405" y="700" text-anchor="middle">UART pads</text>
+<text class="p m" x="327" y="478" dominant-baseline="central">TX</text>
+<text class="p m" x="327" y="520" dominant-baseline="central">RX</text>
+<text class="p m" x="327" y="562" dominant-baseline="central">CTS</text>
+<text class="p m" x="327" y="604" dominant-baseline="central">RTS</text>
+<text class="p m" x="327" y="646" dominant-baseline="central">G</text>
+</g>
+</svg>
+  </figure>
+  <ol class="steps">
+    <li><p class="do">Plug the lead into Kiteline.</p></li>
+    <li><p class="do">XT30 to the battery.</p></li>
+    <li data-show="fc:gh"><p class="do">JST-GH to a free TELEM port.</p></li>
+    <li data-show="fc:pads"><p class="do">Solder the five data wires to a free UART.</p></li>
+  </ol>
+
+  <h2 class="sub">Parameters.</h2>
+  <div class="pick" data-pick="telem"><span>Port</span><button type="button" data-value="1" aria-pressed="false">TELEM 1</button><button type="button" data-value="2" aria-pressed="true">TELEM 2</button></div>
+  <table class="params">
+    <tbody>
+      <tr><td><code>SERIAL<span class="tn">2</span>_PROTOCOL</code></td><td><code>2</code></td><td>MAVLink 2</td></tr>
+      <tr><td><code>SERIAL<span class="tn">2</span>_BAUD</code></td><td><code class="tbc">57</code></td><td><span class="tbc">57600</span></td></tr>
+      <tr><td><code>BRD_SER<span class="tn">2</span>_RTSCTS</code></td><td><code class="tbc">1</code></td><td><span class="tbc">Flow control on</span></td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section class="page" id="online" data-step="5" data-title="Power on" data-keys="power on online get online first connection boot network 4g lte signal light led telemetry">
+  <h1>Power on.</h1>
+  <ol class="steps">
+    <li><p class="do">Power the vehicle.</p></li>
+    <li><p class="do">Wait for the light.</p><p class="see">Colours: <a href="#lights">Lights</a>.</p></li>
+    <li><p class="do">Check it shows online at kiteline.cloud.</p><p class="see">Not online: <a href="#recovery">Recovery</a>.</p></li>
+  </ol>
+</section>
+
+<section class="page" id="gcs" data-step="6" data-title="Ground station" data-keys="ground station gcs mission planner plugin access code qgroundcontrol connect hud">
+  <h1>Ground station.</h1>
+  <ol class="steps">
+    <li><p class="do">Copy your access code from kiteline.cloud.</p></li>
+    <li><p class="do">Add the Kiteline plugin to Mission Planner.</p></li>
+    <li><p class="do">Paste the code and connect.</p></li>
+  </ol>
+</section>
+
+<section class="page" id="code" data-step="7" data-title="Code" data-keys="code write python sdk api socket tls relay host port 5764 mavlink pymavlink program script developer">
+  <h1>Code.</h1>
+  <p class="lead">No SDK. A TLS socket that carries MAVLink.</p>
+<pre><code>import socket, ssl
+
+HOST = "<mark>relay.kiteline.cloud</mark>"
+CODE = "<mark>XXXX-XXXX-XXXX</mark>"    # your access code
+
+raw = socket.create_connection((HOST, 5764))
+link = ssl.create_default_context().wrap_socket(raw, server_hostname=HOST)
+
+assert link.recv(64).startswith(b"KTL1-GCS")
+link.sendall(CODE.encode() + b"\n")
+assert link.recv(64).startswith(b"OK ")
+
+# link now carries MAVLink</code></pre>
+  <p class="smallnote"><span class="tbc">Stand-in sample.</span></p>
+</section>
+
+<section class="page" id="lights" data-title="Lights" data-keys="lights light led colour color status blinking flashing meaning troubleshooting fault error">
+  <h1>Lights.</h1>
+  <table>
+    <thead><tr><th scope="col">Light</th><th scope="col">Meaning</th><th scope="col">Do</th></tr></thead>
+    <tbody>
+      <tr><td><i class="swatch"></i></td><td>Searching for a network</td><td>Wait</td></tr>
+      <tr><td><i class="swatch"></i></td><td>Connecting to the server</td><td>Wait</td></tr>
+      <tr><td><i class="swatch"></i></td><td>Online</td><td>Nothing</td></tr>
+      <tr><td><i class="swatch"></i></td><td>SIM fault</td><td><a href="#sim">SIM</a></td></tr>
+      <tr><td><i class="swatch"></i></td><td>Recovery mode</td><td><a href="#recovery">Recovery</a></td></tr>
+    </tbody>
+  </table>
+  <p class="smallnote"><span class="tbc">Stand-in rows.</span></p>
+</section>
+
+<section class="page" id="recovery" data-title="Recovery" data-keys="recovery mode wifi wi-fi hotspot access point 10.7.7.7 offline not connecting checklist troubleshooting fix help support">
+  <h1>Recovery.</h1>
+  <p class="lead">If it can’t get online, Kiteline opens its own Wi-Fi.</p>
+  <ol class="steps">
+    <li><p class="do">Join <span class="tbc">Kiteline kl-0000</span>.</p></li>
+    <li><p class="do">Open <code class="tbc">10.7.7.7</code>.</p></li>
+    <li><p class="do">Read the checklist.</p></li>
+  </ol>
+</section>
+
+<section class="page" id="specs" data-title="Specs" data-keys="specs specifications modem sim7670g lte cat 1 bis esp32 processor mcu size weight dimensions case petg bands voltage supply logic plug">
+  <h1>Specs.</h1>
+  <table>
+    <tbody>
+      <tr><th scope="row">Modem</th><td><span class="tbc">SIM7670G, LTE Cat 1 bis</span></td></tr>
+      <tr><th scope="row">SIM</th><td>Nano</td></tr>
+      <tr><th scope="row">MCU</th><td>ESP32-S3-MINI-1</td></tr>
+      <tr><th scope="row">Connector</th><td>Molex Micro-Fit 3.0, 8-pin</td></tr>
+      <tr><th scope="row">Mating plug</th><td><span class="tbc">Molex 43025-0800</span></td></tr>
+      <tr><th scope="row">Lead</th><td>XT30, JST-GH</td></tr>
+      <tr><th scope="row">Supply</th><td><span class="tbc">To confirm</span></td></tr>
+      <tr><th scope="row">Logic</th><td><span class="tbc">3.3 V</span></td></tr>
+      <tr><th scope="row">Size</th><td>75 mm</td></tr>
+      <tr><th scope="row">Weight</th><td><span class="tbc">To confirm</span></td></tr>
+      <tr><th scope="row">Case</th><td>PETG</td></tr>
+      <tr><th scope="row">Bands</th><td><span class="tbc">To confirm</span></td></tr>
+      <tr><th scope="row">Autopilot</th><td>ArduPilot</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section class="page" id="sim" data-title="SIM" data-keys="sim data card allowance megabytes mb hours usage top up own sim apn roaming network">
+  <h1>SIM.</h1>
+  <table>
+    <tbody>
+      <tr><th scope="row">Included</th><td><span class="tbc">500 MB, about 30 hours</span></td></tr>
+      <tr><th scope="row">Usage</th><td><span class="tbc">To write</span></td></tr>
+      <tr><th scope="row">Own SIM</th><td><span class="tbc">To write</span></td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section class="page" id="limits" data-title="Coverage" data-keys="coverage countries regions where rules regulations limits allowed networks roaming">
+  <h1>Coverage.</h1>
+  <p class="lead"><span class="tbc">To write.</span></p>
+</section>
+
+<section class="page" id="changes" data-title="Changelog" data-keys="changelog changes releases versions firmware updates history">
+  <h1>Changelog.</h1>
+  <table>
+    <tbody>
+      <tr><th scope="row">22 Dec 2026</th><td>Sketch 0.1</td></tr>
+    </tbody>
+  </table>
+</section>
+
+</main>
+</div>
+
+<footer class="foot wrap">
+  <a href="https://kitestudio.tech">kitestudio.tech</a>
+  <a href="https://kiteline.cloud">kiteline.cloud</a>
+</footer>
+<div class="sunset" aria-hidden="true"><i></i><i></i><i></i></div>
+
+<script>
+/* Which page shows, the button that opens and closes the contents, the choices on a page, search, the pin highlight and print.
+   Without this script every section simply shows, one after another, with the contents beside or above them. */
+(function () {
+  'use strict';
+  document.documentElement.className = 'js';
+  var $ = function (s, r) { return (r || document).querySelector(s); };
+  var $$ = function (s, r) { return [].slice.call((r || document).querySelectorAll(s)); };
+
+  /* ---- Pages ---- */
+  var pages = $$('.page'), byId = {};
+  pages.forEach(function (p) { byId[p.id] = p; });
+  var navLinks = $$('.side nav a'), knots = $$('.journey li'), drops = $$('.drop');
+  var shell = $('.shell'), toggle = $('#toggle'), bar = $('.bar');
+  var narrow = window.matchMedia('(max-width:499px)');   /* the phone width in the styles */
+  var current = 'start';
+
+  /* ---- The contents: open or closed ----
+     On a computer they stay open until the reader closes them with the button.
+     On a phone they show on the welcome page, fold away after a pick, and the button brings them back. */
+  var open = { wide: true, phone: true };
+  function place() {
+    var isOpen = narrow.matches ? open.phone : open.wide;
+    shell.classList.toggle('closed', !isOpen);
+    toggle.setAttribute('aria-expanded', String(isOpen));
+    toggle.title = isOpen ? 'Hide contents' : 'Show contents';
+  }
+  toggle.hidden = false;
+  toggle.addEventListener('click', function () {
+    if (narrow.matches) open.phone = !open.phone; else open.wide = !open.wide;
+    place();
+  });
+  if (narrow.addEventListener) narrow.addEventListener('change', function () { open.phone = current === 'start'; place(); });
+  window.addEventListener('scroll', function () { bar.classList.toggle('scrolled', window.scrollY > 0); }, { passive: true });
+
+  function show(id, keepScroll) {
+    if (!byId[id]) id = 'start';
+    var page = byId[id], step = +page.getAttribute('data-step') || 0, title = page.getAttribute('data-title');
+    pages.forEach(function (p) { p.hidden = p !== page; });
+    navLinks.forEach(function (a) {
+      if (a.getAttribute('href') === '#' + id) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
+    });
+    var inDrop = $('.drop a[aria-current="page"]'), holder = inDrop ? inDrop.closest('.drop') : null;
+    drops.forEach(function (d) { d.classList.toggle('holds', d === holder); });
+    if (holder) holder.open = true;
+    knots.forEach(function (li, i) { li.classList.toggle('here', step === i + 1); });
+    current = id;
+    shell.classList.toggle('at-start', id === 'start');
+    document.title = (id === 'start' ? '' : title + ' | ') + 'Kiteline docs';
+    open.phone = id === 'start';
+    place();
+    if (!keepScroll) window.scrollTo(0, 0);
+  }
+  function go(id) {
+    try { history.pushState(null, '', '#' + id); } catch (e) { /* a preview may not allow it */ }
+    show(id);
+  }
+  document.addEventListener('click', function (e) {
+    var a = e.target.closest ? e.target.closest('a') : null;
+    if (!a) return;
+    var href = a.getAttribute('href') || '';
+    if (href.charAt(0) !== '#' || !byId[href.slice(1)]) return;
+    e.preventDefault();
+    go(href.slice(1));
+    closeFound();
+  });
+  window.addEventListener('popstate', function () { show(location.hash.slice(1)); });
+  show(location.hash.slice(1), true);
+
+  /* ---- A row of choices, and the parts of the page that follow the choice ---- */
+  function choose(name, value) {
+    $$('.pick[data-pick="' + name + '"] button').forEach(function (b) {
+      b.setAttribute('aria-pressed', String(b.getAttribute('data-value') === value));
+    });
+    $$('[data-show^="' + name + ':"]').forEach(function (el) {
+      if (el.getAttribute('data-show') === name + ':' + value) el.removeAttribute('hidden'); else el.setAttribute('hidden', '');
+    });
+    if (name === 'telem') $$('.tn').forEach(function (s) { s.textContent = value; });
+  }
+  $$('.pick').forEach(function (group) {
+    var name = group.getAttribute('data-pick');
+    group.addEventListener('click', function (e) {
+      var b = e.target.closest('button');
+      if (b) choose(name, b.getAttribute('data-value'));
+    });
+    var first = $('button[aria-pressed="true"]', group);
+    if (first) choose(name, first.getAttribute('data-value'));
+  });
+
+  /* ---- Pinout: pointing at a pin lights its row, and the other way round ---- */
+  var cavs = $$('.face .cav'), rows = $$('#pin-table tbody tr');
+  function pin(n) {
+    cavs.concat(rows).forEach(function (el) { el.classList.toggle('on', el.getAttribute('data-pin') === n); });
+  }
+  cavs.concat(rows).forEach(function (el) {
+    var n = el.getAttribute('data-pin');
+    ['mouseenter', 'focus', 'click'].forEach(function (ev) { el.addEventListener(ev, function () { pin(n); }); });
+  });
+  $('#print').addEventListener('click', function () { window.print(); });
+
+  /* ---- Search: every page, including the ones inside the drop-downs ---- */
+  var q = $('#q'), found = $('#found');
+  var index = pages.map(function (p) {
+    var group = p.getAttribute('data-step') ? 'Setup' : (p.id === 'lights' || p.id === 'recovery') ? 'Troubleshooting' : (p.id === 'start' || p.id === 'pinout') ? '' : 'Reference';
+    return { id: p.id, title: p.getAttribute('data-title'), group: group,
+      t: p.getAttribute('data-title').toLowerCase(), k: (p.getAttribute('data-keys') || '').toLowerCase(),
+      body: p.textContent.toLowerCase().replace(/\s+/g, ' ') };
+  });
+  function closeFound() { found.hidden = true; found.innerHTML = ''; }
+  function search() {
+    var words = q.value.toLowerCase().split(/\s+/).filter(Boolean);
+    if (!words.length) { closeFound(); return; }
+    var hits = [];
+    index.forEach(function (e) {
+      var score = 0, all = true;
+      words.forEach(function (w) {
+        var s = e.t.indexOf(w) > -1 ? 6 : e.k.indexOf(w) > -1 ? 3 : e.body.indexOf(w) > -1 ? 1 : 0;
+        if (!s) all = false;
+        score += s;
+      });
+      if (all) hits.push({ e: e, score: score });
+    });
+    hits.sort(function (a, b) { return b.score - a.score; });
+    found.innerHTML = '';
+    hits.slice(0, 6).forEach(function (h) {
+      var li = document.createElement('li'), a = document.createElement('a'), s = document.createElement('small');
+      a.href = '#' + h.e.id; a.textContent = h.e.title; s.textContent = h.e.group; a.appendChild(s); li.appendChild(a); found.appendChild(li);
+    });
+    if (!hits.length) {
+      var none = document.createElement('li');
+      none.className = 'none'; none.textContent = 'Nothing found.';
+      found.appendChild(none);
+    }
+    found.hidden = false;
+  }
+  q.addEventListener('input', search);
+  q.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape') { q.value = ''; closeFound(); }
+    if (e.key === 'Enter') { var first = $('a', found); if (first) { e.preventDefault(); go(first.getAttribute('href').slice(1)); q.value = ''; closeFound(); q.blur(); } }
+  });
+  document.addEventListener('keydown', function (e) {
+    var el = document.activeElement, typing = el && (el.tagName === 'INPUT' || el.tagName === 'TEXTAREA');
+    if (e.key === '/' && !typing && !e.metaKey && !e.ctrlKey) { e.preventDefault(); q.focus(); }
+  });
+  document.addEventListener('click', function (e) { if (!e.target.closest('.find')) closeFound(); });
+})();
+</script>
+</body>
+</html>
