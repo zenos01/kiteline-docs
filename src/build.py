@@ -1,11 +1,16 @@
 #!/usr/bin/env python3
-"""Builds the docs sketch: draws the line drawings, embeds the typeface, writes one self-contained HTML file.
+"""Builds the docs page: draws the line drawings, embeds the typeface, the 3D model and its script, writes one HTML file.
 
 The drawings are plain technical diagrams: straight ruled lines, one line weight for outlines, colour only on power and ground.
+The Pinout page's 3D picture comes from pinout3d.js and kiteline-rear.b64, which sit beside the template.
 
-Usage: python3 build.py <template.html> <outfit-400.woff2> <out.html>
+Usage: python3 build.py <template.html> <outfit-400.woff2> <out.html> [three.min.js]
+
+With the fourth argument the 3D library is written into the page too, for a copy that has to stand alone (a preview sent as one file).
+The published page leaves it out and loads docs/three.min.js only when the Pinout page is opened.
 """
 import base64
+import os
 import sys
 
 INK, PAPER, PENCIL = "#1F1D1B", "#FFF8EC", "#B3ABA0"
@@ -24,7 +29,8 @@ def f(v):
 
 
 # ---------------------------------------------------------------------------------------------------------------------
-# Pinout page: the socket face, seen from the rear, latch on top. Two rows of four.
+# Pinout page: the socket face, seen from behind with the unit the right way up. Two rows of four: circuits 1 to 4 are the row
+# next to the board, which is the upper one; the latch is underneath. This flat drawing stands in for the 3D picture and is what prints.
 # ---------------------------------------------------------------------------------------------------------------------
 SIGNAL = {1: "VBAT", 2: "GND", 3: "RX", 4: "CTS", 5: "unused", 6: "GND", 7: "TX", 8: "RTS"}
 SPOKEN = {1: "VBAT", 2: "ground", 3: "RX", 4: "CTS", 5: "unused", 6: "ground", 7: "TX", 8: "RTS"}
@@ -44,19 +50,20 @@ def cavity_paint(n):
 def face_svg():
     hx, hy, hw, hh = 110, 74, 340, 190
     cav, gap, sx = 56, 18, 141
-    rows = [(98, [5, 6, 7, 8]), (180, [1, 2, 3, 4])]
-    out = ['<svg viewBox="78 8 404 304" role="group" aria-label="The 8-pin socket seen from the rear, latch on top. Top row: pins 5 to 8. Bottom row: pins 1 to 4.">']
+    rows = [(98, [1, 2, 3, 4]), (180, [5, 6, 7, 8])]
+    out = ['<svg viewBox="78 8 404 316" role="group" aria-label="The 8-pin socket seen from behind, with the unit the right way up and the latch underneath. '
+           'Top row, left to right: pins 1 to 4. Bottom row: pins 5 to 8.">']
     # centre lines, as on a technical drawing
-    out.append('<g fill="none" stroke="%s" stroke-width="1" stroke-dasharray="16 5 3 5"><path d="M88 167 H472"/><path d="M280 46 V300"/></g>' % PENCIL)
+    out.append('<g fill="none" stroke="%s" stroke-width="1" stroke-dasharray="16 5 3 5"><path d="M88 167 H472"/><path d="M280 46 V292"/></g>' % PENCIL)
     out.append('<g fill="none" stroke="%s" stroke-width="%s" stroke-linejoin="miter">'
-               '<rect x="%d" y="%d" width="%d" height="%d" rx="6"/><path d="M250 74 V52 H310 V74"/></g>' % (INK, LINE, hx, hy, hw, hh))
-    out.append('<text x="322" y="68">latch</text>')
+               '<rect x="%d" y="%d" width="%d" height="%d" rx="6"/><path d="M250 264 V286 H310 V264"/></g>' % (INK, LINE, hx, hy, hw, hh))
+    out.append('<text x="322" y="284">latch</text>')
     for y, pins in rows:
         for i, n in enumerate(pins):
             x = sx + i * (cav + gap)
             fill, stroke, dash, cls = cavity_paint(n)
             cx = x + cav / 2
-            ly = 38 if y < 150 else 298
+            ly = 38 if y < 150 else 314
             out.append('<g class="cav" data-pin="%d" tabindex="0" role="button" aria-label="Pin %d, %s">'
                        '<rect x="%d" y="%d" width="%d" height="%d" rx="3" fill="%s" stroke="%s" stroke-width="%s"%s/>'
                        '<text class="%s" x="%s" y="%s" text-anchor="middle" dominant-baseline="central">%d</text>'
@@ -106,9 +113,9 @@ def wiring_svg():
     out.append('<g fill="none" stroke="%s" stroke-width="%s" stroke-linejoin="miter">' % (INK, LINE))
     for x, y, w, h in ((bx, by, bw, bh), (kx, ky, kw, kh), (fx, fy, fw, fh)):
         out.append('<rect x="%d" y="%d" width="%d" height="%d" rx="6"/>' % (x, y, w, h))
-    out.append('<path d="M482 %d V64 H524 V%d"/>' % (ky, ky))
+    out.append('<path d="M482 %d V%d H524 V%d"/>' % (ky + kh, ky + kh + 12, ky + kh))
     out.append('</g>')
-    small_face(out, sx, [(98, [5, 6, 7, 8]), (142, [1, 2, 3, 4])], cav, gap)
+    small_face(out, sx, [(98, [1, 2, 3, 4]), (142, [5, 6, 7, 8])], cav, gap)
     out.append('<g fill="none">')
     for y, n, sign, col in PWR:
         wire(out, bx + bw, kx, y, col, POWER_W)
@@ -119,7 +126,7 @@ def wiring_svg():
     ends(out, kx + kw, fx, [r[0] for r in DATA])
     # words
     out.append('<text x="%d" y="186" text-anchor="middle">Battery</text><text class="s" x="%d" y="344" text-anchor="middle">XT30</text>' % (bx + bw / 2, bx + bw / 2))
-    out.append('<text x="%s" y="46" text-anchor="middle">Kiteline</text><text class="s" x="%s" y="454" text-anchor="middle">Rear view</text>' % (f(kx + kw / 2.0), f(kx + kw / 2.0)))
+    out.append('<text x="%s" y="46" text-anchor="middle">Kiteline</text><text class="s" x="%s" y="462" text-anchor="middle">Rear view</text>' % (f(kx + kw / 2.0), f(kx + kw / 2.0)))
     out.append('<text x="%d" y="140" text-anchor="middle">Flight controller</text>' % (fx + fw / 2))
     for y, n, sign, col in PWR:
         out.append('<text x="%d" y="%d" text-anchor="end" dominant-baseline="central">%s</text>' % (bx + bw - 18, y, sign))
@@ -164,9 +171,9 @@ def wiring_tall_svg():
     out.append('<g fill="none" stroke="%s" stroke-width="%s" stroke-linejoin="miter">' % (INK, LINE))
     for x, y, w, h in ((kx, ky, kw, kh), (bx, by, bw, bh), (fx, fy, fw, fh)):
         out.append('<rect x="%d" y="%d" width="%d" height="%d" rx="6"/>' % (x, y, w, h))
-    out.append('<path d="M99 %d V52 H141 V%d"/>' % (ky, ky))
+    out.append('<path d="M99 %d V%d H141 V%d"/>' % (ky + kh, ky + kh + 12, ky + kh))
     out.append('</g>')
-    small_face(out, sx, [(86, [5, 6, 7, 8]), (130, [1, 2, 3, 4])], cav, gap)
+    small_face(out, sx, [(86, [1, 2, 3, 4]), (130, [5, 6, 7, 8])], cav, gap)
     out.append('<g fill="none">')
     for y, n, sign, col in PWR:
         wire(out, edge, bx, y, col, POWER_W)
@@ -175,7 +182,7 @@ def wiring_tall_svg():
     out.append('</g>')
     ends(out, edge, bx, [r[0] for r in PWR] + [r[0] for r in DATA])
     mid_k, mid_r = kx + kw / 2, bx + bw / 2
-    out.append('<text x="%d" y="38" text-anchor="middle">Kiteline</text><text class="s" x="%d" y="706" text-anchor="middle">Rear view</text>' % (mid_k, mid_k))
+    out.append('<text x="%d" y="38" text-anchor="middle">Kiteline</text><text class="s" x="%d" y="712" text-anchor="middle">Rear view</text>' % (mid_k, mid_k))
     out.append('<text x="%d" y="184" text-anchor="middle">Battery</text><text class="s" x="%d" y="340" text-anchor="middle">XT30</text>' % (mid_r, mid_r))
     out.append('<text x="%d" y="386" text-anchor="middle">Flight controller</text>' % mid_r)
     for y, n, sign, col in PWR:
@@ -206,10 +213,22 @@ def wiring_tall_svg():
 def main():
     template, font, dest = sys.argv[1:4]
     html = open(template, encoding="utf-8").read()
+    beside = os.path.dirname(os.path.abspath(template))
+    script = open(os.path.join(beside, "pinout3d.js"), encoding="utf-8").read().strip()
+    model = open(os.path.join(beside, "kiteline-rear.b64"), encoding="ascii").read().strip()
+    assert "</script" not in script.lower()
+    three = ""
+    if len(sys.argv) > 4:      # a copy that stands alone carries the 3D library itself
+        library = open(sys.argv[4], encoding="utf-8").read().strip()
+        assert "</script" not in library.lower() and "<!--" not in library
+        three = "<script>\n" + library + "\n</script>\n"
     parts = {
         "@@OUTFIT400@@": base64.b64encode(open(font, "rb").read()).decode("ascii"),
         "@@FACE@@": face_svg(),
         "@@WIRING@@": wiring_svg() + "\n" + wiring_tall_svg(),
+        "@@MODEL@@": model,
+        "@@PINOUT3D@@": script,
+        "@@THREE@@": three,
     }
     for token, value in parts.items():
         assert html.count(token) == 1, token

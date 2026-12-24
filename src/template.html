@@ -121,9 +121,24 @@ pre mark{background:var(--mark);color:inherit}
 .when-narrow{display:none}
 
 /* Pinout: the socket on the left, the table on the right. Pointing at one lights the other. */
-.pinout{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.12fr);column-gap:clamp(24px,4vw,64px);align-items:start;margin-top:max(22px,2.2vw)}
+.pinout{display:grid;grid-template-columns:minmax(0,1.12fr) minmax(0,1fr);column-gap:clamp(24px,4vw,64px);align-items:start;margin-top:max(22px,2.2vw)}
 .pinout .draw{margin-top:0}
 .pinout table{margin-top:8px}
+/* The picture: the unit from behind, the right way up. Where the browser can draw it, it is live 3D and turns with the pointer.
+   The flat drawing under it shows until then, wherever it cannot be drawn, and on paper. */
+.stage{position:relative;aspect-ratio:4/3}
+.stage>svg{position:absolute;inset:0;height:100%}
+.rear3d{position:absolute;inset:0;opacity:0;pointer-events:none;transition:opacity .35s;touch-action:pan-y;-webkit-user-select:none;user-select:none}
+.rear3d canvas{display:block;width:100%;height:100%;-webkit-mask-image:linear-gradient(90deg,transparent,#000 10%,#000 90%,transparent);mask-image:linear-gradient(90deg,transparent,#000 10%,#000 90%,transparent)}
+.live .rear3d{opacity:1;pointer-events:auto}
+.live .stage>svg{visibility:hidden}
+.pins3d{position:absolute;inset:0;pointer-events:none;line-height:1.15}
+.pn{position:absolute;left:0;top:0;padding:.2em .25em;border:0;background:none;color:var(--ink);text-align:center;white-space:nowrap;cursor:default;pointer-events:auto}
+.pn b{display:block;font-weight:400;font-size:1.25em}
+.pn span{display:block;font-size:.92em;color:var(--soft)}
+.pn:focus-visible{outline-offset:-1px}
+.pn.on b{background:var(--mark)}
+.pn.on span{color:var(--ink)}
 .face text{font-size:17px;fill:var(--soft)}
 .face .num{font-size:25px;fill:var(--ink)}
 .face .num.light{fill:var(--paper)}
@@ -154,15 +169,11 @@ pre mark{background:var(--mark);color:inherit}
 .swatch{display:inline-block;width:15px;height:15px;border-radius:50%;border:1.5px solid var(--pencil);vertical-align:-2px}
 
 .foot{display:flex;justify-content:space-between;gap:24px;padding:18px 0 26px;border-top:1px solid var(--rule);font-size:14px;color:var(--soft)}
-.sunset{display:flex;flex-direction:column;height:26px}
-.sunset i{flex:1;background:var(--coral)}
-.sunset i+i{flex:2;background:var(--apricot)}
-.sunset i+i+i{flex:3;background:var(--peach)}
 
 /* The page answers to the width of its own column, not the window's, so the contents can stay beside it in a narrow window. */
 @container page (max-width:800px){
   .pinout{display:block}
-  .pinout .draw{max-width:460px}
+  .pinout .draw{max-width:520px}
   .pinout table{margin-top:20px}
 }
 @container page (max-width:700px){
@@ -172,6 +183,9 @@ pre mark{background:var(--mark);color:inherit}
 @container page (max-width:480px){
   .slot,.pair .slot{aspect-ratio:auto;min-height:120px}
   .pair{grid-template-columns:1fr}
+}
+@container page (max-width:420px){
+  .stage{aspect-ratio:1/1}
 }
 @container page (max-width:420px){
   tbody th{width:7.4em}
@@ -199,7 +213,10 @@ pre mark{background:var(--mark);color:inherit}
 }
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 @media print{
-  .bar,.side,.foot,.sunset,.noprint{display:none!important}
+  .bar,.side,.foot,.noprint,.rear3d{display:none!important}
+  .live .stage>svg{visibility:visible}
+  .stage{aspect-ratio:404/316}
+  .pinout .draw{max-width:400px}
   html,body{background:#fff}
   .shell{display:block;padding:0}
   .page{max-width:none;padding:0}
@@ -253,6 +270,7 @@ pre mark{background:var(--mark);color:inherit}
             <li><a href="#specs"><span>Specs</span></a></li>
             <li><a href="#sim"><span>SIM</span></a></li>
             <li><a href="#limits"><span>Coverage</span></a></li>
+            <li><a href="#rules"><span>Regulations</span></a></li>
             <li><a href="#changes"><span>Changelog</span></a></li>
           </ul>
         </details>
@@ -269,10 +287,13 @@ pre mark{background:var(--mark);color:inherit}
 
 <section class="page" id="pinout" data-title="Pinout" data-keys="pins pin connector socket plug micro-fit molex wiring harness lead cable xt30 jst-gh jst gh telem uart serial tx rx cts rts ground gnd vbat power battery voltage 5v">
   <h1>Pinout.</h1>
-  <p class="lead">Rear view, latch on top.</p>
+  <p class="lead">From behind, the right way up. Latch underneath.</p>
   <div class="pinout">
-    <figure class="draw face">
+    <figure class="draw face" id="rear">
+      <div class="stage">
 @@FACE@@
+        <div class="rear3d" role="group" aria-label="The 8-pin socket seen from behind, with the unit the right way up and the latch underneath. Top row, left to right: pins 1 to 4. Bottom row: pins 5 to 8."></div>
+      </div>
       <figcaption class="noprint"><span class="tbc">Pin positions to confirm.</span></figcaption>
     </figure>
     <table id="pin-table">
@@ -450,6 +471,20 @@ assert link.recv(64).startswith(b"OK ")
   <p class="lead"><span class="tbc">To write.</span></p>
 </section>
 
+<section class="page" id="rules" data-title="Regulations" data-keys="regulations regulatory rules legal law laws compliance licence license responsibility bands frequency spectrum radio drone uas aircraft countries certification">
+  <h1>Regulations.</h1>
+  <table>
+    <tbody>
+      <tr><th scope="row">Radios</th><td>4G LTE, for telemetry. 2.4 GHz Wi-Fi, for recovery.</td></tr>
+      <tr><th scope="row">Your part</th><td>You are responsible for following local law wherever you operate: for the vehicle, for the radio link, and your SIM provider’s terms.</td></tr>
+      <tr><th scope="row">In the air</th><td>Rules for using a mobile network from an aircraft differ by country. Some require a licence or the network’s agreement.</td></tr>
+      <tr><th scope="row">Bands</th><td><span class="tbc">Kiteline reads the vehicle type and the country of the network the SIM is on, and keeps to the bands allowed there.</span></td></tr>
+      <tr><th scope="row">Countries</th><td><span class="tbc">To write</span></td></tr>
+      <tr><th scope="row">Not a licence</th><td>Kiteline does not give permission to operate.</td></tr>
+    </tbody>
+  </table>
+</section>
+
 <section class="page" id="changes" data-title="Changelog" data-keys="changelog changes releases versions firmware updates history">
   <h1>Changelog.</h1>
   <table>
@@ -466,7 +501,12 @@ assert link.recv(64).startswith(b"OK ")
   <a href="https://kitestudio.tech">kitestudio.tech</a>
   <a href="https://kiteline.cloud">kiteline.cloud</a>
 </footer>
-<div class="sunset" aria-hidden="true"><i></i><i></i><i></i></div>
+
+<!-- The Kiteline model for the Pinout page's picture: the enclosure and the socket, packed. src/pinout3d.js says how it is laid out. -->
+<script type="application/octet-stream" id="kl-model">@@MODEL@@</script>
+@@THREE@@<script>
+@@PINOUT3D@@
+</script>
 
 <script>
 /* Which page shows, the button that opens and closes the contents, the choices on a page, search, the pin highlight and print.
@@ -519,6 +559,7 @@ assert link.recv(64).startswith(b"OK ")
     document.title = (id === 'start' ? '' : title + ' | ') + 'Kiteline docs';
     open.phone = id === 'start';
     place();
+    if (id === 'pinout' && window.KLPin) window.KLPin.start();      /* builds the 3D picture the first time, redraws it after that */
     if (!keepScroll) window.scrollTo(0, 0);
   }
   function go(id) {
@@ -561,7 +602,9 @@ assert link.recv(64).startswith(b"OK ")
   var cavs = $$('.face .cav'), rows = $$('#pin-table tbody tr');
   function pin(n) {
     cavs.concat(rows).forEach(function (el) { el.classList.toggle('on', el.getAttribute('data-pin') === n); });
+    if (window.KLPin) window.KLPin.light(n);
   }
+  if (window.KLPin) window.KLPin.onpick = pin;      /* the 3D picture's pockets and names point at pins too */
   cavs.concat(rows).forEach(function (el) {
     var n = el.getAttribute('data-pin');
     ['mouseenter', 'focus', 'click'].forEach(function (ev) { el.addEventListener(ev, function () { pin(n); }); });

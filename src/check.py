@@ -1,12 +1,13 @@
 #!/usr/bin/env python3
-"""The sidebar: does it stay put, does the button open and close it, does it work on a phone?
-Clicks through every section at a range of window widths, the way a reader would.
-Usage: check7.py <file.html> <outdir>"""
+"""Clicks through the built page the way a reader would, at a range of window widths and on a phone.
+The sidebar: does it stay put, does the button open and close it? The Pinout picture: does the 3D view come up the right way round,
+do its pins and the table light each other, and does the flat drawing stand in where 3D cannot be drawn, and on paper?
+Usage: check.py <docs/index.html, absolute> <outdir>     (three.min.js must sit beside the page, as it does in docs/)"""
 import asyncio, re, sys
 from playwright.async_api import async_playwright
 
 SRC, OUT = sys.argv[1], sys.argv[2]
-PAGES = ["pinout", "box", "assemble", "register", "connect", "online", "gcs", "code", "lights", "recovery", "specs", "sim", "limits", "changes"]
+PAGES = ["pinout", "box", "assemble", "register", "connect", "online", "gcs", "code", "lights", "recovery", "specs", "sim", "limits", "rules", "changes"]
 WIDTHS = [1440, 1280, 1180, 1000, 900, 880, 800, 700, 640, 600, 560, 520, 500]
 SHOTS = {1440: ("start", "connect"), 1000: ("pinout",), 880: ("connect",), 700: ("connect", "pinout"), 600: ("lights",), 500: ("start", "connect", "pinout", "specs")}
 SHOWN = "[...document.querySelectorAll('.page')].filter(p=>!p.hidden).map(p=>p.id)[0]"
@@ -23,6 +24,19 @@ SIDE = """() => { const s = document.querySelector('.side'), n = document.queryS
       const b = e.getBoundingClientRect(); return b.width > 0 && b.right > de.clientWidth + 1; }).length }; }"""
 DOTS = """() => [...document.querySelectorAll('.journey li')].map(li => { const c = getComputedStyle(li, '::before').backgroundColor;
   return (li.className || '-') + ':' + (c === 'rgb(247, 194, 143)' ? 'apricot' : c === 'rgba(0, 0, 0, 0)' ? 'empty' : c); })"""
+# The Pinout picture. UP: the 3D view has taken over from the flat drawing and its opening move is done. PINS: where its eight names are.
+UP = "() => !!document.querySelector('#rear.live') && [...document.querySelectorAll('.pn')].every(e => getComputedStyle(e).opacity === '1')"
+PINS = """() => { const st = document.querySelector('.stage').getBoundingClientRect();
+  const b = [...document.querySelectorAll('.pn')].map(e => { const r = e.getBoundingClientRect(); return { l: r.left, r: r.right, t: r.top, b: r.bottom, cx: (r.left + r.right) / 2 }; });
+  const top = b.slice(0, 4), low = b.slice(4), rising = a => a.every((p, i) => !i || p.cx > a[i - 1].cx + 8), apart = a => a.every((p, i) => !i || p.l >= a[i - 1].r - 1);
+  return { names: [...document.querySelectorAll('.pn')].map(e => e.innerText.replace(/\\s+/g, ' ')).join(', '), stage: [Math.round(st.width), Math.round(st.height)],
+    inside: b.every(p => p.l >= st.left - 1 && p.r <= st.right + 1 && p.t >= st.top - 1 && p.b <= st.bottom + 1), apart: apart(top) && apart(low),
+    rightWayUp: b.length === 8 && rising(top) && rising(low) && top.every((p, i) => p.b < low[i].t && Math.abs(p.cx - low[i].cx) < 6),
+    flatHidden: getComputedStyle(document.querySelector('.stage > svg')).visibility === 'hidden', x1: b.length ? b[0].cx : 0 }; }"""
+FLAT = """() => { const c = [...document.querySelectorAll('.face .cav')].map(e => { const r = e.querySelector('rect').getBoundingClientRect(); return { n: +e.dataset.pin, x: r.left, y: r.top, b: r.bottom }; }).sort((a, b) => a.n - b.n);
+  const top = c.slice(0, 4), low = c.slice(4), latch = [...document.querySelectorAll('.face text')].find(t => t.textContent === 'latch').getBoundingClientRect();
+  return c.length === 8 && top.every((p, i) => p.y < low[i].y - 10 && Math.abs(p.x - low[i].x) < 2 && (!i || p.x > top[i - 1].x + 10)) && latch.top > low[0].b - 2; }"""
+NO_3D = "const g = HTMLCanvasElement.prototype.getContext; HTMLCanvasElement.prototype.getContext = function (t) { return /webgl/.test(t) ? null : g.apply(this, arguments); };"
 DROPS = "[...document.querySelectorAll('.drop')].map(d => d.querySelector('summary').textContent.trim() + (d.open ? ' open' : ' closed') + (d.classList.contains('holds') ? ' (holds page)' : ''))"
 
 
@@ -37,7 +51,7 @@ async def click_section(pg, pid):
 
 
 async def main():
-    errors, bad, table = [], [], []
+    errors, bad, table, pictures = [], [], [], []
     def watch(pg):
         pg.on("console", lambda m: errors.append(m.text) if m.type == "error" else None)
         pg.on("pageerror", lambda e: errors.append(str(e)))
@@ -54,6 +68,11 @@ async def main():
             stuck = []
             for pid in PAGES:
                 await click_section(pg, pid)
+                if pid == "pinout":   # the 3D picture: up, its eight names inside it, none on top of another, 1 to 4 over 5 to 8
+                    try: await pg.wait_for_function(UP, timeout=30000)
+                    except Exception: bad.append((w, "the pinout picture did not come up"))
+                    v = await pg.evaluate(PINS); pictures.append(f"{w}:{v['stage'][0]}x{v['stage'][1]}")
+                    if not (v["inside"] and v["apart"] and v["rightWayUp"] and v["flatHidden"]): bad.append((w, "pinout picture", v))
                 s = await pg.evaluate(SIDE)
                 ok = (await pg.evaluate(SHOWN)) == pid and s["shown"] and s["beside"] and s["pos"] == "sticky" and (s["x"], s["y"], s["w"]) == (home["x"], home["y"], home["w"]) \
                     and s["fits"] and s["one"] == 1 and s["font"] and s["wide"] == 0 and not s["twoLine"] and s["btn"] == home["btn"]
@@ -81,6 +100,7 @@ async def main():
             table.append(f"{w:>5}px  sidebar {home['w']:>3}px  page {home['main']:>4}px (closed: {c['main']}px)  stays while scrolling on: {', '.join(stuck) or '(no page long enough)'}")
             await ctx.close()
         print("\n".join(table))
+        print("pinout picture, window:size ->", "  ".join(pictures))
         print("problems at any width, page or press of the button:", bad)
 
         # 2. A phone
@@ -112,7 +132,14 @@ async def main():
             line.append(f"pick Specs from the drop-down -> {await pg.evaluate(SHOWN)}, folded {not g['shown']}, at top {g['scrollY'] == 0}")
             if w == 390: await pg.screenshot(path=f"{OUT}/v7-390-specs.png", full_page=True)
             for pid in PAGES:
-                await click_section(pg, pid); x = await pg.evaluate(SIDE)
+                await click_section(pg, pid)
+                if pid == "pinout":
+                    try: await pg.wait_for_function(UP, timeout=30000)
+                    except Exception: bad.append((w, "the pinout picture did not come up"))
+                    v = await pg.evaluate(PINS); line.append(f"pinout picture {v['stage'][0]}x{v['stage'][1]}, names inside it and apart {v['inside'] and v['apart']}, right way up {v['rightWayUp']}")
+                    if not (v["inside"] and v["apart"] and v["rightWayUp"] and v["flatHidden"]): bad.append((w, "pinout picture", v))
+                    if w == 390: await pg.screenshot(path=f"{OUT}/v7-390-pinout.png", full_page=True)
+                x = await pg.evaluate(SIDE)
                 if not (await pg.evaluate(SHOWN) == pid and not x["shown"] and x["fits"] and x["wide"] == 0 and x["one"] == 1): bad.append((w, pid, x))
             await pg.tap(".brand"); await pg.wait_for_timeout(120); z = await pg.evaluate(SIDE)
             line.append(f"name -> {await pg.evaluate(SHOWN)}, contents back {z['shown'] and z['pos'] == 'static'}")
@@ -122,6 +149,7 @@ async def main():
 
         # 3. Dots: no lines, nothing inked in behind you, one highlight
         ctx = await b.new_context(viewport={"width": 1440, "height": 900}, device_scale_factor=2); pg = await ctx.new_page(); watch(pg)
+        asked = []; pg.on("request", lambda r: asked.append(r.url))
         await pg.goto("file://" + SRC); await pg.wait_for_timeout(300)
         print("lines in the sidebar:", await pg.evaluate("document.querySelectorAll('.side svg, .side .string').length"), "| welcome:", " ".join(x.split(":")[1][0] for x in await pg.evaluate(DOTS)))
         for pid in ("box", "assemble", "register", "connect", "online", "gcs", "code", "connect", "specs", "pinout"):
@@ -149,12 +177,30 @@ async def main():
         await pg.click('.pick[data-pick="fc"] button[data-value="pads"]'); await pg.click('.pick[data-pick="telem"] button[data-value="1"]')
         print("wiring, pads + TELEM 1:", await pg.evaluate("""[[...document.querySelectorAll('#connect .steps > li')].filter(li=>!li.hidden).map(li=>li.innerText),
           [...document.querySelectorAll('.params tr')].map(r=>r.innerText.replace(/\\s+/g,' ')), [...document.querySelectorAll('.wiring .wide [data-show]')].map(e=>e.getAttribute('data-show')+(e.hasAttribute('hidden')?' off':' on'))]"""))
-        await click_section(pg, "pinout"); await pg.hover('#pin-table tr[data-pin="7"]'); await pg.wait_for_timeout(150)
-        lit = await pg.evaluate("[...document.querySelectorAll('.cav.on')].map(c=>c.dataset.pin)")
-        await pg.focus('.cav[data-pin="2"]')
-        print("pinout: row 7 lights pin", lit, "| pin 2 lights row", await pg.evaluate("[...document.querySelectorAll('#pin-table tr.on')].map(c=>c.innerText.replace(/\\s+/g,' '))"))
+        ROWS = "[...document.querySelectorAll('#pin-table tr.on')].map(c=>c.innerText.replace(/\\s+/g,' '))"
+        await click_section(pg, "pinout"); await pg.wait_for_function(UP, timeout=30000); v = await pg.evaluate(PINS)
+        print("pinout, 3D:", v["names"], "| right way up (1 to 4 over 5 to 8, left to right):", v["rightWayUp"])
+        await pg.hover('#pin-table tr[data-pin="7"]'); await pg.wait_for_timeout(250)
+        lit = await pg.evaluate("[...document.querySelectorAll('.pn.on')].map(c=>c.dataset.pin)")
+        await pg.focus('.pn[data-pin="2"]'); await pg.wait_for_timeout(150)
+        print("  row 7 lights pin", lit, "| the name of pin 2 lights row", await pg.evaluate(ROWS))
+        # the pointer over a pocket: 3.25 mm under the foot of its name, the pins being 3 mm apart
+        spot = await pg.evaluate("""() => { const r = n => document.querySelector('.pn[data-pin="' + n + '"]').getBoundingClientRect(), a = r(3), mm = ((r(4).left + r(4).right) - (r(1).left + r(1).right)) / 18;
+          const s = document.querySelector('.stage').getBoundingClientRect(); return { x: (a.left + a.right) / 2, y: a.bottom + 3.25 * mm, left: s.left + s.width * 0.05, mid: s.top + s.height / 2, out: s.bottom + 150 }; }""")
+        await pg.mouse.move(spot["x"], spot["y"], steps=4); await pg.wait_for_timeout(250)
+        print("  pointer over the third pocket of the top row lights row", await pg.evaluate(ROWS))
+        await pg.mouse.move(spot["left"], spot["mid"], steps=6); await pg.wait_for_timeout(900); turned = (await pg.evaluate(PINS))["x1"]
+        await pg.screenshot(path=f"{OUT}/v7-pinout-turned.png", clip={"x": 300, "y": 80, "width": 1120, "height": 660})
+        await pg.mouse.move(spot["left"], spot["out"], steps=4); await pg.wait_for_timeout(1200); back = (await pg.evaluate(PINS))["x1"]
+        print(f"  pointer at the left edge turns the view: pin 1's name moves {turned - v['x1']:+.0f}px; pointer away: back to within {abs(back - v['x1']):.1f}px")
+        beyond = sorted({u.split("?")[0] for u in asked if not u.startswith(("file://" + SRC.rsplit("/", 1)[0] + "/", "data:", "blob:"))})
+        print("  fetched from outside the page's own folder:", beyond, "| three.js from:", [u.rsplit("/", 1)[1] for u in asked if "three" in u])
+        await pg.emulate_media(media="print")
+        print("  on paper: the flat drawing shows", await pg.evaluate("getComputedStyle(document.querySelector('.stage > svg')).visibility === 'visible' && getComputedStyle(document.querySelector('.rear3d')).display === 'none'"),
+              "| it is the right way up", await pg.evaluate(FLAT))
         await pg.pdf(path=f"{OUT}/v7-print.pdf", format="A4", print_background=True)
-        print("printed pinout pages:", len(re.findall(rb"/Type\s*/Page[^s]", open(f"{OUT}/v7-print.pdf", "rb").read())))
+        await pg.emulate_media(media="null")
+        print("  printed pinout pages:", len(re.findall(rb"/Type\s*/Page[^s]", open(f"{OUT}/v7-print.pdf", "rb").read())), "| coloured bar at the foot of the page:", await pg.locator(".sunset").count())
         await pg.click('.drop:nth-of-type(2) > summary'); await pg.wait_for_timeout(260); await pg.click('.drop a[href="#limits"]'); await pg.wait_for_timeout(100)
         await pg.click('.drop:nth-of-type(1) > summary'); await pg.wait_for_timeout(260)
         print("drop-downs, on Coverage with the other opened:", await pg.evaluate(DROPS))
@@ -195,7 +241,26 @@ async def main():
         print("dragging the window narrower and wider on Specs:", " -> ".join(seq))
         await ctx.close()
 
-        # 7. Without the script
+        # 7. Where the browser cannot draw 3D: the flat drawing stays, nothing is fetched for it, and it lights the table as before
+        ctx = await b.new_context(viewport={"width": 1000, "height": 850}); await ctx.add_init_script(NO_3D); pg = await ctx.new_page(); watch(pg)
+        asked = []; pg.on("request", lambda r: asked.append(r.url))
+        await pg.goto("file://" + SRC + "#pinout"); await pg.wait_for_timeout(700)
+        await pg.hover('#pin-table tr[data-pin="7"]'); await pg.wait_for_timeout(150); lit = await pg.evaluate("[...document.querySelectorAll('.cav.on')].map(c=>c.dataset.pin)")
+        await pg.focus('.cav[data-pin="2"]')
+        print("no 3D: flat drawing shown", await pg.evaluate("!document.querySelector('#rear.live') && getComputedStyle(document.querySelector('.stage > svg')).visibility === 'visible'"), "| right way up", await pg.evaluate(FLAT),
+              "| three.js fetched", any("three" in u for u in asked), "| row 7 lights pin", lit, "| pin 2 lights row", await pg.evaluate("[...document.querySelectorAll('#pin-table tr.on')].map(c=>c.innerText.replace(/\\s+/g,' '))"))
+        await pg.screenshot(path=f"{OUT}/v7-pinout-flat.png")
+        await ctx.close()
+        # less motion asked for: no opening move, the view keeps still under the pointer, the pocket under it still lights
+        ctx = await b.new_context(viewport={"width": 1000, "height": 850}, reduced_motion="reduce"); pg = await ctx.new_page(); watch(pg)
+        await pg.goto("file://" + SRC + "#pinout"); await pg.wait_for_function(UP, timeout=30000); v = await pg.evaluate(PINS)
+        s = await pg.evaluate("(() => { const s = document.querySelector('.stage').getBoundingClientRect(), a = document.querySelector('.pn[data-pin=\"1\"]').getBoundingClientRect(); return { x: s.left + s.width * 0.05, y: s.top + s.height / 2, px: (a.left + a.right) / 2, py: a.bottom + 40 }; })()")
+        await pg.mouse.move(s["x"], s["y"], steps=4); await pg.wait_for_timeout(600); still = abs((await pg.evaluate(PINS))["x1"] - v["x1"]) < 0.5
+        await pg.mouse.move(s["px"], s["py"], steps=4); await pg.wait_for_timeout(200)
+        print("less motion: picture up", v["rightWayUp"], "| keeps still under the pointer", still, "| pocket 1 still lights row", await pg.evaluate("[...document.querySelectorAll('#pin-table tr.on')].map(c=>c.innerText.replace(/\\s+/g,' '))"))
+        await ctx.close()
+
+        # 8. Without the script
         for w in (900, 390):
             ctx = await b.new_context(java_script_enabled=False, viewport={"width": w, "height": 850}); pg = await ctx.new_page()
             await pg.goto("file://" + SRC); await pg.wait_for_timeout(150)
