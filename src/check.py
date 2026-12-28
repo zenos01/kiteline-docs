@@ -172,7 +172,17 @@ async def main():
         await pg.click("#toggle"); await pg.wait_for_timeout(120)
         print(f"scrolled to {y0}: Tab to '{await pg.evaluate('document.activeElement.id')}' leaves the page at {y1}; pressing the button leaves it at {y2} then {await pg.evaluate('Math.round(scrollY)')}")
 
-        # 4. Still working: choices, pin highlight, drop-downs, search, Back
+        # 4. The two things to know before touching the hardware: on the welcome page, small, a sign each; the rule again where the SIM is fitted
+        await pg.goto("file://" + SRC); await pg.wait_for_timeout(300)
+        heed = await pg.evaluate("""() => [...document.querySelectorAll('#start .heed li')].map(li => { const r = li.getBoundingClientRect(), m = document.querySelector('main').getBoundingClientRect();
+          return { says: li.textContent.trim().replace(/\\s+/g, ' '), sign: getComputedStyle(li.querySelector('.sign path')).fill, px: parseFloat(getComputedStyle(li).fontSize), inside: r.left >= m.left - 1 && r.right <= m.right + 1 && r.height > 0 }; })""")
+        for h in heed: print("welcome note:", h["says"], "| sign", h["sign"], "|", h["px"], "px | inside the page:", h["inside"])
+        if len(heed) != 2 or heed[0]["sign"] == heed[1]["sign"] or not all(h["inside"] and h["px"] >= 14 for h in heed): bad.append(("welcome notes", heed))
+        print("elsewhere: SIM page says", await pg.evaluate("document.querySelector('#sim .never') ? document.querySelector('#sim .never').textContent.trim() : null"),
+              "| first wiring step:", await pg.evaluate("document.querySelector('#connect .steps .do').textContent"),
+              "| notes on other pages:", await pg.evaluate("[...document.querySelectorAll('.page:not(#start) .heed')].length"))
+
+        # 5. Still working: choices, pin highlight, drop-downs, search, Back
         await click_section(pg, "connect")
         await pg.click('.pick[data-pick="fc"] button[data-value="pads"]'); await pg.click('.pick[data-pick="telem"] button[data-value="1"]')
         print("wiring, pads + TELEM 1:", await pg.evaluate("""[[...document.querySelectorAll('#connect .steps > li')].filter(li=>!li.hidden).map(li=>li.innerText),
@@ -212,7 +222,7 @@ async def main():
         print("  search Enter ->", e1, "| Back ->", await pg.evaluate(SHOWN))
         await ctx.close()
 
-        # 5. A window too short for the sidebar: it scrolls by itself, so the last link can still be reached
+        # 6. A window too short for the sidebar: it scrolls by itself, so the last link can still be reached
         ctx = await b.new_context(viewport={"width": 1000, "height": 380}); pg = await ctx.new_page(); watch(pg)
         await pg.goto("file://" + SRC + "#connect"); await pg.wait_for_timeout(300)
         await pg.click('.drop:nth-of-type(2) > summary'); await pg.wait_for_timeout(260)
@@ -225,7 +235,7 @@ async def main():
         print("short window (1000x380): sidebar scrolls by itself", before, "| last link after scrolling it", last, "| click ->", await pg.evaluate(SHOWN))
         await ctx.close()
 
-        # 6. Dragging a live window across the phone width and back
+        # 7. Dragging a live window across the phone width and back
         ctx = await b.new_context(viewport={"width": 1200, "height": 800}); pg = await ctx.new_page(); watch(pg)
         await pg.goto("file://" + SRC + "#specs"); await pg.wait_for_timeout(300)
         seq = []
@@ -241,7 +251,7 @@ async def main():
         print("dragging the window narrower and wider on Specs:", " -> ".join(seq))
         await ctx.close()
 
-        # 7. Where the browser cannot draw 3D: the flat drawing stays, nothing is fetched for it, and it lights the table as before
+        # 8. Where the browser cannot draw 3D: the flat drawing stays, nothing is fetched for it, and it lights the table as before
         ctx = await b.new_context(viewport={"width": 1000, "height": 850}); await ctx.add_init_script(NO_3D); pg = await ctx.new_page(); watch(pg)
         asked = []; pg.on("request", lambda r: asked.append(r.url))
         await pg.goto("file://" + SRC + "#pinout"); await pg.wait_for_timeout(700)
@@ -260,7 +270,7 @@ async def main():
         print("less motion: picture up", v["rightWayUp"], "| keeps still under the pointer", still, "| pocket 1 still lights row", await pg.evaluate("[...document.querySelectorAll('#pin-table tr.on')].map(c=>c.innerText.replace(/\\s+/g,' '))"))
         await ctx.close()
 
-        # 8. Without the script
+        # 9. Without the script
         for w in (900, 390):
             ctx = await b.new_context(java_script_enabled=False, viewport={"width": w, "height": 850}); pg = await ctx.new_page()
             await pg.goto("file://" + SRC); await pg.wait_for_timeout(150)

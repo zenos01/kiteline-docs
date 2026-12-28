@@ -11,7 +11,7 @@
    A dotted underline marks a fact still to confirm. */
 @font-face{font-family:"Outfit";font-weight:400;font-display:swap;src:url(data:font/woff2;base64,@@OUTFIT400@@) format("woff2")}
 :root{color-scheme:light;--paper:#FFF8EC;--ink:#1F1D1B;--soft:#6B665F;--pencil:#B3ABA0;--slot:#F6ECD9;--rule:rgba(31,29,27,.22);
-  --apricot:#F7C28F;--peach:#FFD8B0;--coral:#FC9070;--ground:#6B3A22;
+  --apricot:#F7C28F;--peach:#FFD8B0;--coral:#FC9070;--ground:#6B3A22;--caution:#F4B93E;--stop:#E2472C;
   --head:61px;--lg:clamp(18px,calc(.48vw + 16px),23px);--mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace;
   --mark:linear-gradient(transparent 86%,var(--apricot) 86%,var(--apricot) 96%,transparent 96%)}
 *{box-sizing:border-box}
@@ -90,6 +90,16 @@ h2.sub{margin-top:max(40px,4vw);font-size:clamp(24px,calc(.9vw + 16px),32px);lin
 .draw figcaption,.smallnote{font-size:14px;color:var(--soft)}
 .draw figcaption{margin-top:10px}
 .smallnote{margin-top:18px;max-width:44em}
+/* Two things to know before touching the hardware. Small, each with a sign: yellow is advice, red is a rule that protects the unit. */
+.heed{list-style:none;margin:max(30px,3vw) 0 0;padding:0;max-width:41em}
+.heed li+li{margin-top:9px}
+.sig{position:relative;padding-left:28px;font-size:15px;line-height:1.45;text-wrap:pretty}
+td .sig{margin-top:6px}
+.sign{position:absolute;left:0;top:.16em;width:18px;height:16px;overflow:visible}
+.sign path{fill:none;stroke:var(--ink);stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.sign path:first-child{fill:var(--caution);stroke-width:1.3}
+.never .sign path:first-child{fill:var(--stop)}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 .slot{display:flex;align-items:center;justify-content:center;max-width:44em;margin-top:max(26px,2.6vw);aspect-ratio:5/2;padding:20px;background:var(--slot);font-size:14px;color:var(--soft)}
 .pair{display:grid;grid-template-columns:1fr 1fr;gap:11px;max-width:44em}
 .pair .slot{aspect-ratio:3/2}
@@ -283,6 +293,10 @@ pre mark{background:var(--mark);color:inherit}
 <section class="page" id="start" data-title="Welcome" data-keys="home start welcome introduction contents">
   <h1>Welcome to the Kiteline docs.</h1>
   <p class="lead">Pick what you need <span class="when-wide">on the left</span><span class="when-narrow">below</span>.</p>
+  <ul class="heed">
+    <li class="sig"><svg class="sign" viewBox="0 0 20 18" aria-hidden="true"><path d="M10 1.5 18.8 16.5H1.2Z"/><path d="M10 6.7v4.6M10 13.9v.1"/></svg><span class="vh">Advice: </span>Plug Kiteline in with the vehicle off, then power on. It matters most at higher voltages.</li>
+    <li class="sig never"><svg class="sign" viewBox="0 0 20 18" aria-hidden="true"><path d="M10 1.5 18.8 16.5H1.2Z"/><path d="M10 6.7v4.6M10 13.9v.1"/></svg><span class="vh">Important: </span>Never fit the SIM with the power on. It permanently damages the modem.</li>
+  </ul>
 </section>
 
 <section class="page" id="pinout" data-title="Pinout" data-keys="pins pin connector socket plug micro-fit molex wiring harness lead cable xt30 jst-gh jst gh telem uart serial tx rx cts rts ground gnd vbat power battery voltage 5v">
@@ -294,7 +308,6 @@ pre mark{background:var(--mark);color:inherit}
 @@FACE@@
         <div class="rear3d" role="group" aria-label="The 8-pin socket seen from behind, with the unit the right way up and the latch underneath. Top row, left to right: pins 1 to 4. Bottom row: pins 5 to 8."></div>
       </div>
-      <figcaption class="noprint"><span class="tbc">Pin positions to confirm.</span></figcaption>
     </figure>
     <table id="pin-table">
       <thead><tr><th scope="col">Pin</th><th scope="col">Signal</th><th scope="col">To</th></tr></thead>
@@ -303,7 +316,7 @@ pre mark{background:var(--mark);color:inherit}
         <tr data-pin="2"><td>2</td><td><i class="key gnd"></i>GND</td><td>XT30 −</td></tr>
         <tr data-pin="3"><td>3</td><td><i class="key data"></i>RX</td><td>TELEM 2 (TX)</td></tr>
         <tr data-pin="4"><td>4</td><td><i class="key data"></i>CTS</td><td>TELEM 5 (RTS)</td></tr>
-        <tr data-pin="5"><td>5</td><td><i class="key none"></i><span class="tbc">VBAT</span></td><td>Unused</td></tr>
+        <tr data-pin="5"><td>5</td><td><i class="key none"></i>VBAT</td><td>Unused</td></tr>
         <tr data-pin="6"><td>6</td><td><i class="key gnd"></i>GND</td><td>TELEM 6 (GND)</td></tr>
         <tr data-pin="7"><td>7</td><td><i class="key data"></i>TX</td><td>TELEM 3 (RX)</td></tr>
         <tr data-pin="8"><td>8</td><td><i class="key data"></i>RTS</td><td>TELEM 4 (CTS)</td></tr>
@@ -355,7 +368,7 @@ pre mark{background:var(--mark);color:inherit}
 @@WIRING@@
   </figure>
   <ol class="steps">
-    <li><p class="do">Plug the lead into Kiteline.</p></li>
+    <li><p class="do">With the vehicle off, plug the lead into Kiteline.</p></li>
     <li><p class="do">XT30 to the battery.</p></li>
     <li data-show="fc:gh"><p class="do">JST-GH to a free TELEM port.</p></li>
     <li data-show="fc:pads"><p class="do">Solder the five data wires to a free UART.</p></li>
@@ -455,10 +468,11 @@ assert link.recv(64).startswith(b"OK ")
   </table>
 </section>
 
-<section class="page" id="sim" data-title="SIM" data-keys="sim data card allowance megabytes mb hours usage top up own sim apn roaming network">
+<section class="page" id="sim" data-title="SIM" data-keys="sim data card allowance megabytes mb hours usage top up own sim apn roaming network fit fitting insert swap replace change power off damage modem">
   <h1>SIM.</h1>
   <table>
     <tbody>
+      <tr><th scope="row">Fitting</th><td>Power off, fit the SIM, close the case, then power on.<p class="sig never"><svg class="sign" viewBox="0 0 20 18" aria-hidden="true"><path d="M10 1.5 18.8 16.5H1.2Z"/><path d="M10 6.7v4.6M10 13.9v.1"/></svg><span class="vh">Important: </span>Never fit it with the power on. It permanently damages the modem.</p></td></tr>
       <tr><th scope="row">Included</th><td><span class="tbc">500 MB, about 30 hours</span></td></tr>
       <tr><th scope="row">Usage</th><td><span class="tbc">To write</span></td></tr>
       <tr><th scope="row">Own SIM</th><td><span class="tbc">To write</span></td></tr>
