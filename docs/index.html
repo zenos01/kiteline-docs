@@ -136,13 +136,13 @@ pre mark{background:var(--mark);color:inherit}
 .pinout .draw{margin-top:0}
 .pinout table{margin-top:8px}
 /* The picture: the unit from behind, the right way up. Where the browser can draw it, it is live 3D and turns with the pointer.
-   The flat drawing under it shows until then, wherever it cannot be drawn, and on paper. */
+   While that loads its place stays empty. The flat drawing shows wherever 3D cannot be drawn, and on paper. */
 .stage{position:relative;aspect-ratio:4/3}
 .stage>svg{position:absolute;inset:0;height:100%}
 .rear3d{position:absolute;inset:0;opacity:0;pointer-events:none;transition:opacity .35s;touch-action:pan-y;-webkit-user-select:none;user-select:none}
 .rear3d canvas{display:block;width:100%;height:100%;-webkit-mask-image:linear-gradient(90deg,transparent,#000 10%,#000 90%,transparent);mask-image:linear-gradient(90deg,transparent,#000 10%,#000 90%,transparent)}
 .live .rear3d{opacity:1;pointer-events:auto}
-.live .stage>svg{visibility:hidden}
+.live .stage>svg,.wait .stage>svg{visibility:hidden}
 .pins3d{position:absolute;inset:0;pointer-events:none;line-height:1.15}
 .pn{position:absolute;left:0;top:0;padding:.2em .25em;border:0;background:none;color:var(--ink);text-align:center;white-space:nowrap;cursor:default;pointer-events:auto}
 .pn b{display:block;font-weight:400;font-size:1.25em}
@@ -225,7 +225,7 @@ pre mark{background:var(--mark);color:inherit}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 @media print{
   .bar,.side,.foot,.noprint,.rear3d{display:none!important}
-  .live .stage>svg{visibility:visible}
+  .live .stage>svg,.wait .stage>svg{visibility:visible}
   .stage{aspect-ratio:404/316}
   .pinout .draw{max-width:400px}
   html,body{background:#fff}
@@ -683,8 +683,9 @@ window.KLPin = (function () {
   const SRI = 'sha384-CI3ELBVUz9XQO+97x6nwMDPosPR5XvsxW2ua7N1Xeygeh1IxtgqtCkGfQY9WWdHu';
   const SIGNAL = ['VBAT', 'GND', 'RX', 'CTS', 'unused', 'GND', 'TX', 'RTS'];
   const quiet = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
-  const api = { onpick: null, start: start, light: light };
-  let asked = false, view = null, lit = '';
+  const api = { onpick: null, start: start, light: light, warm: warm };
+  const SLOW = 6000;                     // a wait longer than this many milliseconds gets the flat drawing after all
+  let asked = false, view = null, lit = '', can, loading = null;
 
   function script(src, sri) {
     return new Promise(function (ok, no) {
@@ -733,17 +734,36 @@ window.KLPin = (function () {
     } catch (e) { return false; }
   }
 
+  function able() { if (can === undefined) can = !!window.DecompressionStream && canDraw(); return can; }      // nothing is fetched where it could not be shown
+  // The library and the unpacked model, fetched once. A failed try is forgotten, so the next call tries again.
+  function ready() {
+    const data = document.getElementById('kl-model');
+    if (!loading) { loading = Promise.all([three(), unpack(data.textContent)]); loading.catch(function () { loading = null; }); }
+    return loading;
+  }
+  // Called once the page has settled: Pinout is the page most readers come for, so what its picture needs is fetched ahead of the click.
+  function warm() { if (!view && !asked && document.getElementById('kl-model') && able()) ready().catch(function () {}); }
+
   // Called each time the Pinout page is shown. The first call fetches and builds; later ones only redraw.
+  // While the picture loads, its place stays empty: the flat drawing would only flash by. It shows where 3D cannot be drawn,
+  // if the fetch fails, or if the wait gets long.
   function start() {
     const fig = document.getElementById('rear'), data = document.getElementById('kl-model');
     if (view) { view.resize(); return; }
     if (asked || !fig || !data) return;
     asked = true;
-    if (!window.DecompressionStream || !canDraw()) return;          // nothing is fetched where it could not be shown
-    Promise.all([three(), unpack(data.textContent)]).then(function (got) {
-      view = build(got[0], got[1], fig);
-      if (view) { fig.classList.add('live'); view.light(lit); if (window.__klTest) api.view = view; }
-    }).catch(function () {});
+    if (!able()) return;
+    fig.classList.add('wait');
+    const flat = function () { fig.classList.remove('wait'); }, late = setTimeout(flat, SLOW);
+    ready().then(function (got) {
+      // the page itself is painted first, so the click answers at once; the picture is built in the frame after
+      requestAnimationFrame(function () { setTimeout(function () {
+        try { view = build(got[0], got[1], fig); } catch (e) { view = null; }
+        clearTimeout(late);
+        if (view) { fig.classList.add('live'); view.light(lit); if (window.__klTest) api.view = view; }
+        flat();
+      }, 0); });
+    }).catch(function () { clearTimeout(late); flat(); });
   }
   function light(n) { lit = n || ''; if (view) view.light(lit); }
 
@@ -965,6 +985,8 @@ window.KLPin = (function () {
   });
   window.addEventListener('popstate', function () { show(location.hash.slice(1)); });
   show(location.hash.slice(1), true);
+  /* Pinout is the page most readers come for: once this page has settled, fetch what its picture needs, ahead of the click */
+  if (window.KLPin && window.KLPin.warm) (window.requestIdleCallback ? function (f) { requestIdleCallback(f, { timeout: 1500 }); } : function (f) { setTimeout(f, 300); })(window.KLPin.warm);
 
   /* ---- A row of choices, and the parts of the page that follow the choice ---- */
   function choose(name, value) {

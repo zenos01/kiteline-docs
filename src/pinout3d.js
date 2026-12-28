@@ -9,8 +9,9 @@ window.KLPin = (function () {
   const SRI = 'sha384-CI3ELBVUz9XQO+97x6nwMDPosPR5XvsxW2ua7N1Xeygeh1IxtgqtCkGfQY9WWdHu';
   const SIGNAL = ['VBAT', 'GND', 'RX', 'CTS', 'unused', 'GND', 'TX', 'RTS'];
   const quiet = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
-  const api = { onpick: null, start: start, light: light };
-  let asked = false, view = null, lit = '';
+  const api = { onpick: null, start: start, light: light, warm: warm };
+  const SLOW = 6000;                     // a wait longer than this many milliseconds gets the flat drawing after all
+  let asked = false, view = null, lit = '', can, loading = null;
 
   function script(src, sri) {
     return new Promise(function (ok, no) {
@@ -59,17 +60,36 @@ window.KLPin = (function () {
     } catch (e) { return false; }
   }
 
+  function able() { if (can === undefined) can = !!window.DecompressionStream && canDraw(); return can; }      // nothing is fetched where it could not be shown
+  // The library and the unpacked model, fetched once. A failed try is forgotten, so the next call tries again.
+  function ready() {
+    const data = document.getElementById('kl-model');
+    if (!loading) { loading = Promise.all([three(), unpack(data.textContent)]); loading.catch(function () { loading = null; }); }
+    return loading;
+  }
+  // Called once the page has settled: Pinout is the page most readers come for, so what its picture needs is fetched ahead of the click.
+  function warm() { if (!view && !asked && document.getElementById('kl-model') && able()) ready().catch(function () {}); }
+
   // Called each time the Pinout page is shown. The first call fetches and builds; later ones only redraw.
+  // While the picture loads, its place stays empty: the flat drawing would only flash by. It shows where 3D cannot be drawn,
+  // if the fetch fails, or if the wait gets long.
   function start() {
     const fig = document.getElementById('rear'), data = document.getElementById('kl-model');
     if (view) { view.resize(); return; }
     if (asked || !fig || !data) return;
     asked = true;
-    if (!window.DecompressionStream || !canDraw()) return;          // nothing is fetched where it could not be shown
-    Promise.all([three(), unpack(data.textContent)]).then(function (got) {
-      view = build(got[0], got[1], fig);
-      if (view) { fig.classList.add('live'); view.light(lit); if (window.__klTest) api.view = view; }
-    }).catch(function () {});
+    if (!able()) return;
+    fig.classList.add('wait');
+    const flat = function () { fig.classList.remove('wait'); }, late = setTimeout(flat, SLOW);
+    ready().then(function (got) {
+      // the page itself is painted first, so the click answers at once; the picture is built in the frame after
+      requestAnimationFrame(function () { setTimeout(function () {
+        try { view = build(got[0], got[1], fig); } catch (e) { view = null; }
+        clearTimeout(late);
+        if (view) { fig.classList.add('live'); view.light(lit); if (window.__klTest) api.view = view; }
+        flat();
+      }, 0); });
+    }).catch(function () { clearTimeout(late); flat(); });
   }
   function light(n) { lit = n || ''; if (view) view.light(lit); }
 

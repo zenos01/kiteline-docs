@@ -270,7 +270,37 @@ async def main():
         print("less motion: picture up", v["rightWayUp"], "| keeps still under the pointer", still, "| pocket 1 still lights row", await pg.evaluate("[...document.querySelectorAll('#pin-table tr.on')].map(c=>c.innerText.replace(/\\s+/g,' '))"))
         await ctx.close()
 
-        # 9. Without the script
+        # 9. While the 3D picture loads, its place stays empty: the flat drawing must not flash by. It does show if the library cannot be fetched,
+        #    or if the wait gets long. The library is held back here to make the wait long enough to watch, frame by frame.
+        WATCH = """() => { window.__seen = []; const svg = document.querySelector('.stage > svg'), fig = document.querySelector('#rear'), page = document.querySelector('#pinout');
+          (function tick() { window.__seen.push([!page.hidden, !page.hidden && getComputedStyle(svg).visibility === 'visible', fig.classList.contains('live')]); if (window.__seen.length < 3000) requestAnimationFrame(tick); })(); }"""
+        async def held(wait):
+            async def route(r):
+                await asyncio.sleep(wait); await r.continue_()
+            return route
+        for name, wait, pause in (("clicked at once", 0.7, 100), ("clicked after a while", 0.7, 2500)):
+            ctx = await b.new_context(viewport={"width": 1100, "height": 800}); pg = await ctx.new_page(); watch(pg)
+            await pg.route("**/three.min.js", await held(wait)); await pg.goto("file://" + SRC); await pg.wait_for_timeout(pause)
+            await pg.evaluate(WATCH); await pg.click('.side nav a[href="#pinout"]'); await pg.wait_for_function(UP, timeout=30000)
+            seen = [f for f in await pg.evaluate("window.__seen") if f[0]]
+            flat, empty, live = sum(1 for f in seen if f[1]), sum(1 for f in seen if not f[1] and not f[2]), sum(1 for f in seen if f[2])
+            print(f"loading, {name}: frames with the flat drawing {flat} | with the place empty {empty} | with the 3D picture {live}")
+            if flat or not live: bad.append(("the flat drawing showed while the 3D picture loaded", name, flat, live))
+            await ctx.close()
+        ctx = await b.new_context(viewport={"width": 1100, "height": 800}); pg = await ctx.new_page()
+        await pg.route("**/three.min.js", lambda r: r.abort()); await pg.goto("file://" + SRC + "#pinout"); await pg.wait_for_timeout(1500)
+        gone = await pg.evaluate("[document.querySelector('#rear').className, getComputedStyle(document.querySelector('.stage > svg')).visibility]")
+        await ctx.close()
+        ctx = await b.new_context(viewport={"width": 1100, "height": 800}); pg = await ctx.new_page()
+        await pg.route("**/three.min.js", await held(7.5)); await pg.goto("file://" + SRC + "#pinout", wait_until="domcontentloaded"); await pg.wait_for_timeout(3000)
+        early = await pg.evaluate("getComputedStyle(document.querySelector('.stage > svg')).visibility"); await pg.wait_for_timeout(3600)
+        late = await pg.evaluate("getComputedStyle(document.querySelector('.stage > svg')).visibility"); await pg.wait_for_function(UP, timeout=30000)
+        print("library cannot be fetched: figure", gone, "| a very slow line: flat drawing after 3 s", early, ", after 6.6 s", late, ", then the 3D picture", await pg.evaluate("document.querySelector('#rear').classList.contains('live')"))
+        if gone != ["draw face", "visible"] or early != "hidden" or late != "visible": bad.append(("flat drawing as the fallback", gone, early, late))
+        await ctx.close()
+        print("problems while the picture loads:", [x for x in bad if isinstance(x[0], str) and "flat drawing" in x[0]])
+
+        # 10. Without the script
         for w in (900, 390):
             ctx = await b.new_context(java_script_enabled=False, viewport={"width": w, "height": 850}); pg = await ctx.new_page()
             await pg.goto("file://" + SRC); await pg.wait_for_timeout(150)
